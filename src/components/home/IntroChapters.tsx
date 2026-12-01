@@ -44,15 +44,17 @@ export function HeroChapter({ locale, content }: HeroChapterProps) {
               </>
             )}
           </h1>
-          <p className="lead mt-5 max-w-[34rem] tab:mt-6" data-reveal>
+          {content.statement && (
+            <p className="hero-statement mt-5 max-w-[36rem] tab:mt-6" data-reveal>
+              {content.statement}
+            </p>
+          )}
+          <p className="lead mt-4 max-w-[34rem]" data-reveal>
             {content.subtitle}
           </p>
           <div className="mt-7 flex flex-wrap gap-3" data-reveal>
             <ArrowLink href={`/${locale}#contact`} variant="primary">
               {content.primaryCta}
-            </ArrowLink>
-            <ArrowLink href={`/${locale}#partners`} variant="ghost">
-              {content.secondaryCta}
             </ArrowLink>
           </div>
         </div>

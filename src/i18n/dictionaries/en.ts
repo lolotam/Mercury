@@ -19,8 +19,6 @@ export const en = {
   chapters: {
     hero: 'Welcome',
     about: 'Who we are',
-    services: 'What we do',
-    'why-partner': 'Why partner with us',
     capabilities: 'Capabilities',
     reach: 'Global reach',
     partners: 'Partners',

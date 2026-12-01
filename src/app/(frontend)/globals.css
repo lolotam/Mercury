@@ -231,6 +231,17 @@
     letter-spacing: -0.03em;
   }
 
+  /* The line under the hero's title: what the company does, in one sentence. */
+  .hero-statement {
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 0.9vw + 0.9rem, 1.55rem);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--color-steel-deep);
+    text-wrap: balance;
+  }
+
   /* Each word of the statement's coloured ending shows its own slice of one brand gradient,
      so the colour runs across the whole phrase rather than restarting on every word. On top
      lies a white band, parked off the word until the shimmer below sweeps it across. */
@@ -399,30 +410,98 @@
     scale: 1.12;
   }
 
-  /* ---------- Why partner with us ---------- */
+  /* ---------- Core capabilities ----------
+     Written twice. The plain rules lay all six capabilities out to be read, for pages with
+     motion off and screens too small to pin the chapter. The rules under "pinned" apply
+     only while the chapter is stuck to the screen and playing by scroll, where they must
+     keep the content the same height whichever row is open: the story controller pins
+     the chapter only if its content fits one screen. */
 
-  .duty {
-    height: 100%;
-    padding: 1.5rem;
-    /* Written by the pointer on screens with a mouse; flat otherwise. */
-    transform: perspective(56rem) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-    transition: transform 0.5s var(--ease-out-expo);
+  .cap-header__title {
+    margin-top: 1.25rem;
   }
 
-  .duty__icon {
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 0.9rem;
-    background-color: color-mix(in oklab, var(--color-steel) 14%, #fff);
+  .cap-header__intro {
+    max-width: 44rem;
+    margin-top: 1.25rem;
+  }
+
+  .cap-number {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-soft);
+  }
+
+  /* The window a clip shows through. */
+  .cap-frame {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border-radius: 1rem;
+    background-color: var(--color-mist);
+  }
+
+  .cap-clip {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cap-accordion__numeral {
+    display: none;
+  }
+
+  .cap-rows {
+    margin-top: 2.25rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .cap-row {
+    position: relative;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .cap-row__head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3rem;
+  }
+
+  .cap-row__title {
+    flex: 1;
+    font-size: clamp(1.05rem, 0.6vw + 0.95rem, 1.35rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .cap-row__toggle {
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  /* The whole row opens it, not only the words of its title. */
+  .cap-row__toggle::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .cap-row__icon {
+    width: 1.6rem;
+    height: 1.6rem;
     color: var(--color-steel-deep);
   }
 
-  .duty__icon svg,
-  .capability__icon svg {
-    width: 1.6rem;
-    height: 1.6rem;
+  .cap-row__icon svg {
+    width: 100%;
+    height: 100%;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.6;
@@ -430,53 +509,192 @@
     stroke-linejoin: round;
   }
 
-  /* ---------- Core capabilities ---------- */
-
-  .capabilities {
-    border-top: 1px solid var(--color-line);
+  .cap-row__inner {
+    display: grid;
+    gap: 1rem;
+    padding-block: 0.25rem 1.5rem;
   }
 
-  .capability {
-    position: relative;
-    padding: 1.75rem 0.25rem 2rem;
-    border-bottom: 1px solid var(--color-line);
-  }
-
-  /* A line in the brand gradient that runs along the card's bottom edge on hover. */
-  .capability::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    bottom: -1px;
-    height: 2px;
-    background: var(--brand-gradient);
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-    transition: transform 0.6s var(--ease-out-expo);
-  }
-
-  @media (hover: hover) {
-    .capability:hover::after {
-      transform: scaleX(1);
+  @media (width >= 48rem) {
+    .cap-row__inner {
+      grid-template-columns: minmax(0, 1fr) 14rem;
+      column-gap: 2rem;
+      align-items: start;
     }
   }
 
-  .capability__icon {
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 999px;
-    border: 1px solid color-mix(in oklab, var(--color-steel) 45%, transparent);
-    color: var(--color-steel-deep);
+  .cap-row__text {
+    color: var(--color-ink-soft);
   }
 
-  .capability__number {
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-ink-soft);
+  /* Pinned: one row open at a time. Every open row is the same height, so the list is too. */
+  html[data-motion='on'] .chapter--pin:not(.chapter--overflowing) .cap-accordion {
+    --cap-open: 7.5rem;
+
+    .cap-header__intro {
+      display: none;
+    }
+
+    .cap-rows {
+      margin-top: 1rem;
+    }
+
+    .cap-row__head {
+      height: 2.625rem;
+      min-height: 0;
+    }
+
+    /* On phones the longest title needs the whole line, so the icons give way. */
+    .cap-row__title {
+      font-size: 1rem;
+    }
+
+    .cap-row__icon {
+      display: none;
+    }
+
+    .cap-row__title,
+    .cap-row__icon {
+      color: var(--color-ink-soft);
+      transition: color 0.3s ease;
+    }
+
+    .cap-row[data-active] .cap-row__title {
+      color: var(--color-ink);
+    }
+
+    .cap-row[data-active] .cap-row__icon {
+      color: var(--color-steel-deep);
+    }
+
+    .cap-row__body {
+      height: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        height 0.7s var(--ease-out-expo),
+        opacity 0.4s ease;
+    }
+
+    .cap-row[data-active] .cap-row__body {
+      height: var(--cap-open);
+      opacity: 1;
+    }
+
+    .cap-row__inner {
+      grid-template-columns: minmax(0, 1fr) 42%;
+      column-gap: 0.875rem;
+      align-items: start;
+      height: var(--cap-open);
+      padding-block: 0.25rem 1rem;
+    }
+
+    .cap-row__text {
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .cap-frame {
+      aspect-ratio: 3 / 2;
+      border-radius: 0.75rem;
+    }
+
+    /* The open row's bottom edge fills in the brand gradient as the scroll plays it. */
+    .cap-row::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--brand-gradient);
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+      pointer-events: none;
+    }
+
+    .cap-row[data-active]::after {
+      transform: scaleX(var(--step, 0));
+    }
+  }
+
+  @media (width >= 48rem) {
+    /* Tablets and desktops: taller rows, and room in the open one for a wider clip. */
+    html[data-motion='on'] .chapter--pin:not(.chapter--overflowing) .cap-accordion {
+      --cap-open: 9.75rem;
+
+      .cap-header__intro {
+        display: block;
+      }
+
+      .cap-rows {
+        margin-top: 1.75rem;
+      }
+
+      .cap-row__head {
+        height: 3.25rem;
+      }
+
+      .cap-row__title {
+        font-size: clamp(1.05rem, 0.6vw + 0.95rem, 1.35rem);
+      }
+
+      .cap-row__icon {
+        display: block;
+      }
+
+      .cap-row__inner {
+        grid-template-columns: minmax(0, 1fr) 13rem;
+        column-gap: 2rem;
+        padding-block: 0.25rem 1.25rem;
+      }
+
+      .cap-row__text {
+        font-size: 1rem;
+        line-height: 1.6;
+      }
+
+      .cap-frame {
+        aspect-ratio: 16 / 9;
+      }
+    }
+  }
+
+  @media (width >= 62rem) {
+    /* Wide screens, a tablet on its side included: the heading and a large numeral on one
+       side, the rows on the other. Stacked, they would not fit so short a screen. */
+    html[data-motion='on'] .chapter--pin:not(.chapter--overflowing) .cap-accordion {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: clamp(2rem, 5vw, 5rem);
+      align-items: center;
+
+      .cap-header__title {
+        font-size: clamp(1.85rem, 2.2vw + 0.6rem, 2.75rem);
+      }
+
+      .cap-accordion__numeral {
+        display: block;
+        margin-top: 1.5rem;
+        font-family: var(--font-display);
+        font-size: clamp(4.5rem, 9vw, 8.5rem);
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: -0.04em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .cap-rows {
+        margin-top: 0;
+      }
+    }
+  }
+
+  @media (width >= 48rem) and (height <= 46rem) {
+    html[data-motion='on'] .chapter--pin:not(.chapter--overflowing) .cap-accordion {
+      .cap-row__head {
+        height: 2.875rem;
+      }
+    }
   }
 
   /* ---------- Core values rail ---------- */
@@ -854,8 +1072,7 @@ html.js[data-motion='on'] .value:not([data-reached]) .value__node {
   scale: 0.82;
 }
 
-html.js[data-motion='on'] .value:not([data-drawn]) [data-draw],
-html.js[data-motion='on'] [data-draw-group]:not([data-drawn]) [data-draw] {
+html.js[data-motion='on'] .value:not([data-drawn]) [data-draw] {
   visibility: hidden;
 }
 

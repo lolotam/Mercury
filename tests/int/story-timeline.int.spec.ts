@@ -40,6 +40,23 @@ describe('buildStoryStops', () => {
     expect(stops.map((stop) => stop.at)).toEqual([0, 1900, 5000])
   })
 
+  it('settles a flow chapter taller than the viewport when its top reaches the top of the screen', () => {
+    // Centred, the first stop would be at 2500; the chapter already fills the screen at 2000.
+    const stops = buildStoryStops([flowing(2000, 2000)], VIEWPORT, 5000)
+
+    expect(stops[1]).toMatchObject({ at: 2000, pose: right })
+  })
+
+  it('holds a tall flow chapter’s pose until its bottom reaches the bottom of the screen', () => {
+    // The chapter ends at 4000, which is at the bottom of the screen when scrolled to 3000.
+    const stops = buildStoryStops([flowing(2000, 2000), pinned(4000, 1600)], VIEWPORT, 5000)
+
+    expect(poseAtScroll(stops, 2000)).toEqual(right)
+    expect(poseAtScroll(stops, 3000)).toEqual(right)
+    // Only then does the stage start turning into the next chapter's pose.
+    expect(poseAtScroll(stops, 3500)).not.toEqual(right)
+  })
+
   it('holds a flow chapter at the end of the page when it can never reach mid-screen', () => {
     const stops = buildStoryStops([pinned(0, 1600), flowing(1600, 800)], VIEWPORT, 1400)
 

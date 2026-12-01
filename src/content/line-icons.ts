@@ -1,4 +1,4 @@
-/** Line icons an editor can put on a home page card ("Why partner with us" and "Core capabilities"). */
+/** Line icons an editor can put on a "Core capabilities" row of the home page. */
 export const lineIconOptions = [
   { value: 'regulatory', label: 'Document with a seal (regulatory)' },
   { value: 'importation', label: 'Ship on the water (importation)' },

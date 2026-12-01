@@ -76,33 +76,15 @@ const home: ChapterPlan[] = [
     },
   },
   {
-    id: 'services',
-    mode: 'pin',
-    // The capsule steps out while the service clips play.
-    poses: {
-      desktop: held(gone({ spin: 2.3 })),
-      tablet: held(gone({ spin: 2.3 })),
-      phone: held(gone({ spin: 2.3 })),
-    },
-  },
-  {
-    id: 'why-partner',
-    mode: 'flow',
-    // The cards take the whole width, so the capsule stays out of the way.
-    poses: {
-      desktop: { enter: gone({ spin: 2.45 }) },
-      tablet: { enter: gone({ spin: 2.45 }) },
-      phone: { enter: gone({ spin: 2.45 }) },
-    },
-  },
-  {
     id: 'capabilities',
-    mode: 'flow',
-    // Another full-width grid; the capsule stays away until the globe chapter.
+    mode: 'pin',
+    // The capabilities and their clips take the whole width, so the capsule stays away
+    // until the globe chapter. Pinned, not flowing: over several screens of scroll a flow
+    // chapter would already be blending into the globe chapter's darkness.
     poses: {
-      desktop: { enter: gone({ spin: 2.52 }) },
-      tablet: { enter: gone({ spin: 2.52 }) },
-      phone: { enter: gone({ spin: 2.52 }) },
+      desktop: held(gone({ spin: 2.4 })),
+      tablet: held(gone({ spin: 2.4 })),
+      phone: held(gone({ spin: 2.4 })),
     },
   },
   {

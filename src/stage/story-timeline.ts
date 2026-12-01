@@ -39,7 +39,12 @@ function clamp(value: number, min: number, max: number): number {
  * Turns measured chapters into scroll stops, in scroll order.
  *
  * A pinned chapter gives two stops: where its panel sticks, and where it
- * releases. A flow chapter gives one stop: where it is centred in the viewport.
+ * releases. A flow chapter that fits the viewport gives one stop, where it is centred.
+ * A flow chapter taller than the viewport gives two, like a pinned one: where its top
+ * reaches the top of the viewport, and where its bottom reaches the bottom. The stage
+ * holds the chapter's pose between them, so it has settled before the content fills the
+ * screen and does not start turning into the next chapter (dark, for one) while this
+ * one is still being read.
  * The first stop is always at 0 and the last at `maxScroll`, so every scroll
  * position has a pose.
  */
@@ -65,7 +70,12 @@ export function buildStoryStops(
         true,
       )
     } else {
-      push(chapter.top + chapter.height / 2 - viewportHeight / 2, chapter.poses.enter, false)
+      const centred = chapter.top + chapter.height / 2 - viewportHeight / 2
+      const settles = Math.min(centred, chapter.top)
+      push(settles, chapter.poses.enter, false)
+
+      const leaves = chapter.top + chapter.height - viewportHeight
+      if (leaves > settles) push(leaves, chapter.poses.enter, true)
     }
   }
 

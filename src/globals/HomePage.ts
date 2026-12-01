@@ -27,9 +27,9 @@ export const HomePage: GlobalConfig = {
       text('eyebrow'),
       text('title'),
       text('titleHighlight', 'Title ending (in colour)'),
+      text('statement', 'Line under the title'),
       longText('subtitle'),
-      text('primaryCta', 'Primary button'),
-      text('secondaryCta', 'Secondary button'),
+      text('primaryCta', 'Button'),
     ]),
     group(
       'about',
@@ -40,11 +40,6 @@ export const HomePage: GlobalConfig = {
       'numbers',
       [text('partnersLabel'), text('brandsLabel'), text('countriesLabel')],
       'Numbers (under Who we are)',
-    ),
-    group(
-      'whyPartner',
-      [text('label'), text('title'), longText('intro'), titledItems('items', [iconField])],
-      'Why partner with us',
     ),
     group(
       'capabilities',

@@ -69,15 +69,12 @@ const ICON_STROKES: Record<LineIconKey, string[]> = {
   ],
 }
 
-/**
- * One line icon. Its strokes are marked `data-draw`, so a surrounding drawing group can
- * draw them as if by pen (see useDrawWhenSeen).
- */
+/** One line icon, drawn in the current text colour by the stylesheet of whatever holds it. */
 export function LineIcon({ icon }: { icon: LineIconKey }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       {ICON_STROKES[icon].map((stroke) => (
-        <path key={stroke} data-draw d={stroke} />
+        <path key={stroke} d={stroke} />
       ))}
     </svg>
   )

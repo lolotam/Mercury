@@ -118,13 +118,13 @@ tests/                       Vitest (int) and Playwright (e2e)
 
 ## Generated artwork
 
-The abstract backdrops in `public/art/` and the capsule photograph in the social share image (`public/brand/og-image.jpg`) were generated with Higgsfield (GPT Image 2.6); The full-size originals are kept locally in `assets/generated/`, which is not committed. The three short clips in `public/video/`, shown in the "What we do" section of Home and played by scrolling, were generated with Higgsfield (MAGI-2). They are abstract illustrations: none shows real people, premises or products.
+The abstract backdrops in `public/art/` and the capsule photograph in the social share image (`public/brand/og-image.jpg`) were generated with Higgsfield (GPT Image 2.6); The full-size originals are kept locally in `assets/generated/`, which is not committed. The six short clips in `public/video/`, shown in the "Core capabilities" section of Home and played by scrolling, were generated with Higgsfield (MAGI-2); each is named after the icon of the capability it belongs to (see `src/components/home/capability-clips.ts`). They are abstract illustrations: none shows real people, premises or products.
 
 The clips are encoded for scrubbing: 1280×720 H.264 with a keyframe every 5 frames, no audio, and the index at the front of the file. A clip with few keyframes makes the browser decode from far back on every seek, and the scroll stutters. To prepare a replacement clip with FFmpeg:
 
 ```bash
 ffmpeg -i source.mp4 -an -vf "scale=1280:-2:flags=lanczos" -c:v libx264 -preset slow -crf 24 \
-  -g 5 -keyint_min 5 -sc_threshold 0 -bf 0 -pix_fmt yuv420p -movflags +faststart public/video/import.mp4
+  -g 5 -keyint_min 5 -sc_threshold 0 -bf 0 -pix_fmt yuv420p -movflags +faststart public/video/regulatory.mp4
 ```
 
 ## How the scroll story works

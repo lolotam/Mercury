@@ -557,9 +557,9 @@ export interface HomePage {
     eyebrow?: string | null;
     title?: string | null;
     titleHighlight?: string | null;
+    statement?: string | null;
     subtitle?: string | null;
     primaryCta?: string | null;
-    secondaryCta?: string | null;
   };
   about?: {
     label?: string | null;
@@ -575,35 +575,6 @@ export interface HomePage {
     partnersLabel?: string | null;
     brandsLabel?: string | null;
     countriesLabel?: string | null;
-  };
-  whyPartner?: {
-    label?: string | null;
-    title?: string | null;
-    intro?: string | null;
-    items?:
-      | {
-          title?: string | null;
-          body?: string | null;
-          /**
-           * Drawn at the top of the card. Leave empty for no icon.
-           */
-          icon?:
-            | (
-                | 'regulatory'
-                | 'importation'
-                | 'distribution'
-                | 'promotion'
-                | 'science'
-                | 'marketing'
-                | 'affairs'
-                | 'coldchain'
-                | 'access'
-                | 'licensing'
-              )
-            | null;
-          id?: string | null;
-        }[]
-      | null;
   };
   capabilities?: {
     label?: string | null;
@@ -790,9 +761,9 @@ export interface HomePageSelect<T extends boolean = true> {
         eyebrow?: T;
         title?: T;
         titleHighlight?: T;
+        statement?: T;
         subtitle?: T;
         primaryCta?: T;
-        secondaryCta?: T;
       };
   about?:
     | T
@@ -809,21 +780,6 @@ export interface HomePageSelect<T extends boolean = true> {
         partnersLabel?: T;
         brandsLabel?: T;
         countriesLabel?: T;
-      };
-  whyPartner?:
-    | T
-    | {
-        label?: T;
-        title?: T;
-        intro?: T;
-        items?:
-          | T
-          | {
-              title?: T;
-              body?: T;
-              icon?: T;
-              id?: T;
-            };
       };
   capabilities?:
     | T

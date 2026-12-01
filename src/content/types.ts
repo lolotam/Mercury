@@ -47,9 +47,10 @@ export interface HomeContent {
     title: string
     /** Ends the title, set in the brand gradient. */
     titleHighlight: string
+    /** One line under the title, saying what the company does. */
+    statement: string
     subtitle: string
     primaryCta: string
-    secondaryCta: string
   }
   about: { label: string; title: string; body: string; cta: string }
   reach: { label: string; title: string; body: string }
@@ -59,12 +60,6 @@ export interface HomeContent {
     partnersLabel: string
     brandsLabel: string
     countriesLabel: string
-  }
-  whyPartner: {
-    label: string
-    title: string
-    intro: string
-    items: IconCardContent[]
   }
   capabilities: {
     label: string

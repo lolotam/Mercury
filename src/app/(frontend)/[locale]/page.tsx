@@ -1,14 +1,11 @@
 import { notFound } from 'next/navigation'
 
+import { CapabilitiesChapter } from '@/components/home/CapabilitiesChapter'
 import { ContactChapter } from '@/components/home/ClosingChapters'
 import { HeroChapter, PurposeChapter, ReachChapter, WhoWeAreChapter } from '@/components/home/IntroChapters'
 import { PartnersChapter } from '@/components/home/PartnersChapter'
-import { ServicesChapter } from '@/components/home/ServicesChapter'
-import { CapabilitiesChapter } from '@/components/home/CapabilitiesChapter'
-import { WhyPartnerChapter } from '@/components/home/WhyPartnerChapter'
 import { StoryDriver } from '@/components/motion/StoryDriver'
 import {
-  getAboutContent,
   getHomeAboutImage,
   getHomeContent,
   getMissionVisionContent,
@@ -23,10 +20,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale } = await params
   if (!isEnabledLocale(locale)) notFound()
 
-  const [content, aboutImage, about, missionVision, settings, partners] = await Promise.all([
+  const [content, aboutImage, missionVision, settings, partners] = await Promise.all([
     getHomeContent(locale),
     getHomeAboutImage(locale),
-    getAboutContent(locale),
     getMissionVisionContent(locale),
     getSiteSettings(locale),
     getPartners(locale),
@@ -49,8 +45,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         countryCount={countries.length}
         image={aboutImage}
       />
-      <ServicesChapter content={about.services} />
-      <WhyPartnerChapter content={content.whyPartner} />
       <CapabilitiesChapter content={content.capabilities} />
       <ReachChapter content={content.reach} countries={countries} labels={dictionary.reach} />
       <PartnersChapter content={content.partners} partners={partners} />

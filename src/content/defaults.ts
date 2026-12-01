@@ -50,12 +50,12 @@ export const defaultSiteSettings: SiteSettingsContent = {
 export const defaultHomeContent: HomeContent = {
   hero: {
     eyebrow: 'Established 2012 · Kuwait',
-    title: 'Connecting Global Pharmaceutical Innovation with the',
-    titleHighlight: 'Kuwaiti & GCC Healthcare Markets',
+    title: 'One Partner.',
+    titleHighlight: 'Every Gulf Market.',
+    statement: 'Connecting Global Pharmaceutical Innovation with the Kuwaiti & GCC Healthcare Markets',
     subtitle:
       'Mercury International Company partners with leading global pharmaceutical manufacturers to deliver compliant, life-enhancing therapies across all six Gulf Cooperation Council markets.',
     primaryCta: 'Become a partner',
-    secondaryCta: 'Meet our partners',
   },
   about: {
     label: 'Who we are',
@@ -77,44 +77,6 @@ export const defaultHomeContent: HomeContent = {
     partnersLabel: 'International partners',
     brandsLabel: 'Brands',
     countriesLabel: 'Partner countries',
-  },
-  whyPartner: {
-    label: 'Why partner with us',
-    title: 'What we take on for our partners.',
-    intro:
-      'From the paperwork to the pharmacy shelf, we handle the work of bringing a manufacturer’s products into the Gulf.',
-    items: [
-      {
-        title: 'Regulatory',
-        body: 'We prepare product registrations and follow them up with the health authorities in each market we cover.',
-        icon: 'regulatory',
-      },
-      {
-        title: 'Importation',
-        body: 'We arrange the shipping, customs clearance and paperwork that bring products into the region.',
-        icon: 'importation',
-      },
-      {
-        title: 'Distribution',
-        body: 'We deliver products from our warehouse to the hospitals, clinics and pharmacies that order them.',
-        icon: 'distribution',
-      },
-      {
-        title: 'Promotion',
-        body: 'Our team introduces partner products to the healthcare professionals who prescribe and use them.',
-        icon: 'promotion',
-      },
-      {
-        title: 'Marketing',
-        body: 'We plan local marketing for each brand, shaped to the markets it is sold in.',
-        icon: 'marketing',
-      },
-      {
-        title: 'Affairs',
-        body: 'We look after the day-to-day relationship with authorities, customers and the manufacturer itself.',
-        icon: 'affairs',
-      },
-    ],
   },
   capabilities: {
     label: 'Core capabilities',
