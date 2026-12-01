@@ -13,6 +13,7 @@ import {
 import type {
   AboutContent,
   HomeContent,
+  ImageContent,
   MissionVisionContent,
   PartnerContent,
   SiteSettingsContent,
@@ -43,6 +44,41 @@ export const getHomeContent = cache(
   async (locale: LocaleCode): Promise<HomeContent> =>
     fillDefaults(defaultHomeContent, await readGlobal('home-page', locale)),
 )
+
+/** Shown under "Who we are" until an editor uploads a picture of their own. */
+const defaultAboutImage: ImageContent = {
+  url: '/images/who-we-are.webp',
+  alt: 'Aisles of shelving stacked with boxed medical supplies in a warehouse',
+  width: 928,
+  height: 1152,
+}
+
+/**
+ * The picture beside "Who we are". Read on its own because the upload needs
+ * depth 1, while the rest of the home page is merged over defaults at depth 0.
+ */
+export const getHomeAboutImage = cache(async (locale: LocaleCode): Promise<ImageContent> => {
+  try {
+    const payload = await getPayloadClient()
+    const home = await payload.findGlobal({
+      slug: 'home-page',
+      locale,
+      fallbackLocale: defaultLocale,
+      depth: 1,
+    })
+    const image = home.about?.image
+    if (typeof image !== 'object' || !image?.url) return defaultAboutImage
+    return {
+      url: image.url,
+      alt: image.alt || defaultAboutImage.alt,
+      width: image.width ?? defaultAboutImage.width,
+      height: image.height ?? defaultAboutImage.height,
+    }
+  } catch (error) {
+    console.error('Content: could not read the "Who we are" picture; using the built-in one.', error)
+    return defaultAboutImage
+  }
+})
 
 export const getAboutContent = cache(
   async (locale: LocaleCode): Promise<AboutContent> =>

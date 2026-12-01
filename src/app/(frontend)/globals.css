@@ -40,7 +40,7 @@
 
   html {
     /* Up-and-down swipes scroll and pinches zoom as usual; sideways swipes are left to the
-       page, which uses them to spin the capsule. */
+       page, which uses them to spin the capsule and the globe. */
     touch-action: pan-y pinch-zoom;
     background-color: var(--color-paper);
     color: var(--color-ink);
@@ -222,6 +222,35 @@
     letter-spacing: -0.03em;
   }
 
+  /* The hero statement runs to two or three lines, so it is set between the two largest
+     heading sizes to stay clear of the capsule. */
+  .display-statement {
+    font-size: clamp(2.1rem, 3.4vw + 0.7rem, 4.1rem);
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+  }
+
+  /* Each word of the statement's coloured ending shows its own slice of one brand gradient,
+     so the colour runs across the whole phrase rather than restarting on every word. On top
+     lies a white band, parked off the word until the shimmer below sweeps it across. */
+  .statement-word {
+    --slice: calc(var(--word) / max(var(--words) - 1, 1) * 100%);
+    background-image:
+      linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.75) 50%, transparent 65%),
+      var(--brand-gradient);
+    background-size:
+      300% 100%,
+      calc(var(--words) * 100%) 100%;
+    background-position:
+      100% 0,
+      var(--slice) 0;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
   .display-lg {
     font-size: clamp(1.85rem, 3.2vw + 0.7rem, 3.4rem);
     font-weight: 600;
@@ -348,6 +377,106 @@
     background-color: color-mix(in oklab, #fff 88%, transparent);
     backdrop-filter: blur(10px);
     box-shadow: 0 2px 20px -12px color-mix(in oklab, var(--color-steel-deep) 45%, transparent);
+  }
+
+  /* ---------- Who we are: the picture ---------- */
+
+  .about-picture {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    box-shadow: 0 24px 60px -32px color-mix(in oklab, var(--color-steel-deep) 70%, transparent);
+    /* The frame opens from the bottom edge up when the chapter is revealed (see Motion states). */
+    clip-path: inset(0 round 1.5rem);
+    transition: clip-path 1.4s var(--ease-out-expo);
+  }
+
+  .about-picture img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* A little larger than the frame, so the scroll drift never shows an edge. */
+    scale: 1.12;
+  }
+
+  /* ---------- Why partner with us ---------- */
+
+  .duty {
+    height: 100%;
+    padding: 1.5rem;
+    /* Written by the pointer on screens with a mouse; flat otherwise. */
+    transform: perspective(56rem) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 0.5s var(--ease-out-expo);
+  }
+
+  .duty__icon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.9rem;
+    background-color: color-mix(in oklab, var(--color-steel) 14%, #fff);
+    color: var(--color-steel-deep);
+  }
+
+  .duty__icon svg,
+  .capability__icon svg {
+    width: 1.6rem;
+    height: 1.6rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ---------- Core capabilities ---------- */
+
+  .capabilities {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .capability {
+    position: relative;
+    padding: 1.75rem 0.25rem 2rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  /* A line in the brand gradient that runs along the card's bottom edge on hover. */
+  .capability::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--brand-gradient);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.6s var(--ease-out-expo);
+  }
+
+  @media (hover: hover) {
+    .capability:hover::after {
+      transform: scaleX(1);
+    }
+  }
+
+  .capability__icon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--color-steel) 45%, transparent);
+    color: var(--color-steel-deep);
+  }
+
+  .capability__number {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-soft);
   }
 
   /* ---------- Core values rail ---------- */
@@ -689,16 +818,16 @@
   }
 }
 
-/* ---------- Taking hold of the capsule ---------- */
+/* ---------- Taking hold of the capsule or the globe ---------- */
 
-/* The capsule is drawn behind the page, so the hand is shown on whatever is in front of it. */
-html.capsule-hover,
-html.capsule-hover * {
+/* Both are drawn behind the page, so the hand is shown on whatever is in front of them. */
+html.stage-grab-hover,
+html.stage-grab-hover * {
   cursor: grab;
 }
 
-html.capsule-grabbing,
-html.capsule-grabbing * {
+html.stage-grabbing,
+html.stage-grabbing * {
   cursor: grabbing !important;
   user-select: none;
 }
@@ -725,8 +854,33 @@ html.js[data-motion='on'] .value:not([data-reached]) .value__node {
   scale: 0.82;
 }
 
-html.js[data-motion='on'] .value:not([data-drawn]) [data-draw] {
+html.js[data-motion='on'] .value:not([data-drawn]) [data-draw],
+html.js[data-motion='on'] [data-draw-group]:not([data-drawn]) [data-draw] {
   visibility: hidden;
+}
+
+/* With motion on, the "Who we are" picture waits closed until its chapter is revealed. */
+html.js[data-motion='on'] .about-picture[data-unveil]:not([data-unveiled]) {
+  clip-path: inset(100% 0 0 round 1.5rem);
+}
+
+/* Once the hero is revealed and its words have risen, a band of light crosses the
+   statement's coloured ending once, word by word. */
+html.js[data-motion='on'] [data-unveiled] .statement-word {
+  animation: statement-shimmer 1.3s ease-in-out calc(1s + var(--word) * 90ms) both;
+}
+
+@keyframes statement-shimmer {
+  from {
+    background-position:
+      100% 0,
+      var(--slice) 0;
+  }
+  to {
+    background-position:
+      0% 0,
+      var(--slice) 0;
+  }
 }
 
 /* With the 3D stage running, the drawn capsule fades out and the real one takes over. */

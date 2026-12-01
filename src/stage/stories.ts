@@ -57,16 +57,21 @@ const home: ChapterPlan[] = [
   {
     id: 'about',
     mode: 'pin',
+    // Desktops: in the gap between the text and the picture. The company's figures sit
+    // beneath the text here, so the capsule scatters its particles as the chapter ends.
     poses: {
-      desktop: held(pose({ x: -0.25, y: 0, scale: 0.52, roll: -0.5, tilt: 0.25, spin: 1.4, fill: 0.5 }), {
+      desktop: held(pose({ x: 0.06, y: 0, scale: 0.34, roll: -0.5, tilt: 0.25, spin: 1.4, fill: 0.5 }), {
         spin: 2.0,
         roll: -0.4,
+        particles: 1,
       }),
-      tablet: held(pose({ x: -0.2, y: -0.26, scale: 0.36, roll: -0.5, tilt: 0.25, spin: 1.4, fill: 0.5 }), {
+      tablet: held(pose({ x: 0, y: -0.3, scale: 0.24, roll: -0.5, tilt: 0.25, spin: 1.4, fill: 0.5 }), {
         spin: 2.0,
+        particles: 1,
       }),
-      phone: held(pose({ x: 0.2, y: 0.25, scale: 0.28, roll: -0.5, tilt: 0.25, spin: 1.4, fill: 0.5 }), {
+      phone: held(pose({ x: 0.2, y: 0.27, scale: 0.22, roll: -0.5, tilt: 0.25, spin: 1.4, fill: 0.5 }), {
         spin: 2.0,
+        particles: 1,
       }),
     },
   },
@@ -78,6 +83,26 @@ const home: ChapterPlan[] = [
       desktop: held(gone({ spin: 2.3 })),
       tablet: held(gone({ spin: 2.3 })),
       phone: held(gone({ spin: 2.3 })),
+    },
+  },
+  {
+    id: 'why-partner',
+    mode: 'flow',
+    // The cards take the whole width, so the capsule stays out of the way.
+    poses: {
+      desktop: { enter: gone({ spin: 2.45 }) },
+      tablet: { enter: gone({ spin: 2.45 }) },
+      phone: { enter: gone({ spin: 2.45 }) },
+    },
+  },
+  {
+    id: 'capabilities',
+    mode: 'flow',
+    // Another full-width grid; the capsule stays away until the globe chapter.
+    poses: {
+      desktop: { enter: gone({ spin: 2.52 }) },
+      tablet: { enter: gone({ spin: 2.52 }) },
+      phone: { enter: gone({ spin: 2.52 }) },
     },
   },
   {
@@ -116,24 +141,6 @@ const home: ChapterPlan[] = [
         open: 1,
         orbs: 1,
         fill: 0.2,
-      }),
-    },
-  },
-  {
-    id: 'numbers',
-    mode: 'pin',
-    poses: {
-      desktop: held(pose({ x: 0.24, y: 0, scale: 0.38, tilt: 0.15, spin: 4.2, fill: 0.5 }), {
-        spin: 5.4,
-        particles: 1,
-      }),
-      tablet: held(pose({ x: 0, y: -0.2, scale: 0.26, tilt: 0.15, spin: 4.2, fill: 0.5 }), {
-        spin: 5.4,
-        particles: 1,
-      }),
-      phone: held(pose({ x: 0, y: 0.22, scale: 0.22, tilt: 0.15, spin: 4.2, fill: 0.5 }), {
-        spin: 5.4,
-        particles: 1,
       }),
     },
   },

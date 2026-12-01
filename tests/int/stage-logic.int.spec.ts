@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { isOverCapsule, wrapAngle, type CapsuleOnScreen } from '@/stage/capsule-hit'
+import { isOverGlobe, type GlobeOnScreen } from '@/stage/globe-hit'
+import { restingGrab, settleGrab } from '@/stage/grab'
 import { angularDistance, buildRouteArc, countryPlaces, distinct, geoToVector, KUWAIT } from '@/stage/geo'
 import { orbFlight } from '@/stage/orb-flight'
 import { mixPose, pose } from '@/stage/pose'
@@ -237,6 +239,46 @@ describe('isOverCapsule', () => {
 
   it('is never true while the capsule cannot be held', () => {
     expect(isOverCapsule(500, 400, { ...upright, grabbable: false })).toBe(false)
+  })
+})
+
+describe('isOverGlobe', () => {
+  const globe: GlobeOnScreen = { x: 300, y: 300, radius: 100, grabbable: true }
+
+  it('is true on the disc, up to its edge, and false beyond it', () => {
+    expect(isOverGlobe(300, 300, globe)).toBe(true)
+    expect(isOverGlobe(400, 300, globe)).toBe(true)
+    expect(isOverGlobe(372, 372, globe)).toBe(false)
+  })
+
+  it('is never true while the globe cannot be held', () => {
+    expect(isOverGlobe(300, 300, { ...globe, grabbable: false })).toBe(false)
+  })
+})
+
+describe('settleGrab', () => {
+  const spring = { stiffness: 2, damping: 2.2 }
+
+  it('glides on with the speed of the throw before the spring wins', () => {
+    const grab = { ...restingGrab(), spinSpeed: 3 }
+    settleGrab(grab, 1 / 60, spring)
+
+    expect(grab.spin).toBeGreaterThan(0)
+  })
+
+  it('brings a let-go object back to rest', () => {
+    const grab = { ...restingGrab(), spin: 1.5, tilt: -0.8 }
+    for (let frame = 0; frame < 60 * 10; frame += 1) settleGrab(grab, 1 / 60, spring)
+
+    expect(grab.spin).toBeCloseTo(0, 2)
+    expect(grab.tilt).toBeCloseTo(0, 2)
+  })
+
+  it('leaves a held object where the hand put it', () => {
+    const grab = { ...restingGrab(), dragging: true, spin: 1.5, spinSpeed: 2 }
+    settleGrab(grab, 1 / 60, spring)
+
+    expect(grab.spin).toBe(1.5)
   })
 })
 

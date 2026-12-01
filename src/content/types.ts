@@ -4,6 +4,7 @@
  * An empty string means "not supplied yet".
  */
 
+import type { LineIconKey } from './line-icons'
 import type { ValueIconKey } from './value-icons'
 
 export interface SiteSettingsContent {
@@ -44,6 +45,8 @@ export interface HomeContent {
   hero: {
     eyebrow: string
     title: string
+    /** Ends the title, set in the brand gradient. */
+    titleHighlight: string
     subtitle: string
     primaryCta: string
     secondaryCta: string
@@ -51,12 +54,23 @@ export interface HomeContent {
   about: { label: string; title: string; body: string; cta: string }
   reach: { label: string; title: string; body: string }
   partners: { label: string; title: string; body: string }
+  /** Labels of the figures shown under "Who we are". */
   numbers: {
-    label: string
-    title: string
     partnersLabel: string
     brandsLabel: string
     countriesLabel: string
+  }
+  whyPartner: {
+    label: string
+    title: string
+    intro: string
+    items: IconCardContent[]
+  }
+  capabilities: {
+    label: string
+    title: string
+    intro: string
+    items: IconCardContent[]
   }
   purpose: { label: string; title: string; cta: string }
   contact: { label: string; title: string; body: string }
@@ -73,6 +87,19 @@ export interface AboutContent {
 export interface ValueContent extends TitledText {
   /** Empty: the value shows its number instead. */
   icon: ValueIconKey | ''
+}
+
+export interface IconCardContent extends TitledText {
+  /** Empty: the card is shown without an icon. */
+  icon: LineIconKey | ''
+}
+
+/** A picture ready to render. */
+export interface ImageContent {
+  url: string
+  alt: string
+  width: number
+  height: number
 }
 
 export interface MissionVisionContent {

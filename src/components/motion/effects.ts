@@ -9,6 +9,14 @@ import { BRAND } from '@/stage/brand'
 const REVEAL_SELECTOR = '[data-reveal]'
 const COUNTER_SELECTOR = '[data-count-to]'
 const DRAW_SELECTOR = '[data-draw]'
+const UNVEIL_SELECTOR = '[data-unveil]'
+
+/** Marks every `data-unveil` element inside `root` as unveiled; the stylesheet animates the rest. */
+export function unveilWithin(root: HTMLElement): void {
+  root.querySelectorAll<HTMLElement>(UNVEIL_SELECTOR).forEach((element) => {
+    element.dataset.unveiled = ''
+  })
+}
 
 /** Fades and lifts every `data-reveal` element inside `root` into place, one after another. */
 export async function revealWithin(root: HTMLElement): Promise<void> {
@@ -34,7 +42,7 @@ export async function revealWithin(root: HTMLElement): Promise<void> {
   }
 }
 
-/** Counts every `data-count-to` element inside `root` up from zero to its target number. */
+/** Counts every `data-count-to` element inside `root` up from zero to its number. */
 export async function countUpWithin(root: HTMLElement): Promise<void> {
   const counters = root.querySelectorAll<HTMLElement>(COUNTER_SELECTOR)
   if (counters.length === 0) return

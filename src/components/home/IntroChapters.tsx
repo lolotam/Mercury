@@ -1,11 +1,15 @@
+import type { CSSProperties } from 'react'
+
 import { ArrowLink } from '@/components/ui/ArrowLink'
 import { Chapter } from '@/components/ui/Chapter'
-import type { HomeContent, MissionVisionContent } from '@/content/types'
+import type { HomeContent, ImageContent, MissionVisionContent, SiteSettingsContent } from '@/content/types'
 import type { LocaleCode } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionaries/en'
 import { Flag } from '@/stage/flags'
 
+import { AboutPicture } from './AboutPicture'
 import { CapsuleArt } from './CapsuleArt'
+import { RisingWords } from './RisingWords'
 
 interface HeroChapterProps {
   locale: LocaleCode
@@ -16,13 +20,29 @@ export function HeroChapter({ locale, content }: HeroChapterProps) {
   return (
     <Chapter id="hero" span={1.5} labelledBy="hero-title">
       <div className="shell">
-        {/* Wide enough on desktops for the slogan's second sentence to stay on one line, clear of the capsule. */}
+        {/* Narrow enough on desktops for the statement to stay clear of the capsule. */}
         <div className="max-w-[40rem] desk:max-w-[44rem]">
           <p className="eyebrow" data-reveal>
             {content.eyebrow}
           </p>
-          <h1 id="hero-title" className="display-xl mt-5" data-reveal>
-            {content.title}
+          <h1
+            id="hero-title"
+            className="display-statement mt-5"
+            aria-label={`${content.title} ${content.titleHighlight}`.trim()}
+          >
+            <RisingWords text={content.title} />
+            {content.titleHighlight && (
+              <>
+                {' '}
+                {/* Marked unveiled by the hero's reveal, which starts its one shimmer (see .statement-word). */}
+                <span
+                  style={{ '--words': content.titleHighlight.split(/\s+/).length } as CSSProperties}
+                  data-unveil
+                >
+                  <RisingWords text={content.titleHighlight} wordClassName="statement-word" />
+                </span>
+              </>
+            )}
           </h1>
           <p className="lead mt-5 max-w-[34rem] tab:mt-6" data-reveal>
             {content.subtitle}
@@ -42,22 +62,37 @@ export function HeroChapter({ locale, content }: HeroChapterProps) {
   )
 }
 
-interface AboutChapterProps {
+interface WhoWeAreChapterProps {
   locale: LocaleCode
   content: HomeContent['about']
+  numbers: HomeContent['numbers']
+  stats: SiteSettingsContent['stats']
+  /** Number of distinct partner countries. */
+  countryCount: number
+  image: ImageContent
 }
 
-export function AboutChapter({ locale, content }: AboutChapterProps) {
+/**
+ * "Who we are": the text on one side, a picture on the other, the company's figures beneath
+ * the text. On desktops the capsule floats in the gap between them; phones leave the picture
+ * out, since the capsule already fills the top of the screen there.
+ */
+export function WhoWeAreChapter({ locale, content, numbers, stats, countryCount, image }: WhoWeAreChapterProps) {
+  const figures = [
+    { value: stats.partnersCount, label: numbers.partnersLabel },
+    { value: stats.brandsCount, label: numbers.brandsLabel },
+    { value: countryCount, label: numbers.countriesLabel },
+  ].filter((figure) => figure.value > 0)
+
   return (
-    <Chapter id="about" span={1.5} labelledBy="about-title">
-      {/* On desktops the capsule stands on the left, so the text moves to the right. */}
-      <div className="shell flex desk:justify-end">
-        <div className="max-w-[38rem] desk:max-w-[34rem]">
+    <Chapter id="about" span={1.6} labelledBy="about-title">
+      <div className="shell grid items-center gap-8 tab:grid-cols-[minmax(0,1fr)_14rem] desk:grid-cols-[minmax(0,31rem)_1fr_minmax(0,21rem)]">
+        <div>
           <p className="eyebrow" data-reveal>
             {content.label}
           </p>
-          <h2 id="about-title" className="display-lg mt-5" data-reveal>
-            {content.title}
+          <h2 id="about-title" className="display-lg mt-5" aria-label={content.title}>
+            <RisingWords text={content.title} />
           </h2>
           <p className="lead mt-5" data-reveal>
             {content.body}
@@ -67,7 +102,24 @@ export function AboutChapter({ locale, content }: AboutChapterProps) {
               {content.cta}
             </ArrowLink>
           </div>
+          {figures.length > 0 && (
+            <dl className="mt-7 grid grid-cols-3 gap-3 border-t border-line pt-5 tab:gap-6">
+              {figures.map((figure) => (
+                <div key={figure.label} className="flex flex-col-reverse" data-reveal>
+                  <dt className="mt-1 text-xs font-bold leading-snug text-ink-soft tab:text-sm">{figure.label}</dt>
+                  {/* The final number is in the markup; the count-up animation replays it from zero. */}
+                  <dd
+                    className="gradient-text font-display text-[clamp(2.2rem,5vw,3.75rem)] font-semibold leading-none tracking-tight"
+                    data-count-to={figure.value}
+                  >
+                    {figure.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
+        <AboutPicture image={image} className="hidden tab:block desk:col-start-3" />
       </div>
     </Chapter>
   )

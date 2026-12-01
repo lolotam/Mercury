@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 
 import { wrapAngle } from './capsule-hit'
+import { settleGrab, type ReturnSpring } from './grab'
 import type { GlassMode } from './quality'
 import { BRAND, type LivePose, type StageAnchors } from './scene-shared'
 import { stage } from './stage-store'
@@ -17,10 +18,8 @@ const CAPSULE_LENGTH = BODY_LENGTH + RADIUS * 2
 /** Height at which the cap's rim sits on the glass body. */
 const CAP_RIM_Y = 0.08
 const CAP_RADIUS = RADIUS * 1.045
-// After the visitor lets go, the capsule glides on with the speed it was given and a soft
-// spring brings it back to its pose: stiffness pulls it home, damping stops it swinging for long.
-const RETURN_STIFFNESS = 5
-const RETURN_DAMPING = 3
+/** After the visitor lets go, the capsule glides on with the speed it was given and swings back to its pose. */
+const RETURN_SPRING: ReturnSpring = { stiffness: 5, damping: 3 }
 /** Shorter than this on screen, the capsule is too small to take hold of. */
 const MIN_GRAB_LENGTH_PX = 150
 
@@ -299,19 +298,12 @@ export function Capsule({ live, anchors, glass, intro }: CapsuleProps) {
     // While the page is still the capsule rocks gently around its pose, so it never looks
     // frozen and its imprint swings into view; while scrolling it holds steadier.
     const sway = slosh.current
-    const grab = stage.grab
+    const grab = stage.capsuleGrab
     const resting = Math.abs(stage.scrollVelocity) < 0.5
     const swayTarget = grab.dragging ? 0 : resting ? 1 : 0.3
     sway.idle = THREE.MathUtils.damp(sway.idle, swayTarget, 2, delta)
 
-    // Once let go, the capsule glides on, then swings back to its pose (see capsule-grab.ts).
-    if (!grab.dragging) {
-      const step = Math.min(delta, 0.05)
-      grab.spinSpeed += (-RETURN_STIFFNESS * grab.spin - RETURN_DAMPING * grab.spinSpeed) * step
-      grab.tiltSpeed += (-RETURN_STIFFNESS * grab.tilt - RETURN_DAMPING * grab.tiltSpeed) * step
-      grab.spin += grab.spinSpeed * step
-      grab.tilt += grab.tiltSpeed * step
-    }
+    settleGrab(grab, delta, RETURN_SPRING)
 
     group.rotation.set(
       pose.tilt + stage.pointer.y * 0.12 + Math.sin(time * 0.7 + 1) * 0.05 * sway.idle + grab.tilt,

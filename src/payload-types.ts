@@ -556,6 +556,7 @@ export interface HomePage {
   hero?: {
     eyebrow?: string | null;
     title?: string | null;
+    titleHighlight?: string | null;
     subtitle?: string | null;
     primaryCta?: string | null;
     secondaryCta?: string | null;
@@ -565,6 +566,73 @@ export interface HomePage {
     title?: string | null;
     body?: string | null;
     cta?: string | null;
+    /**
+     * Shown beside the text. Leave empty to use the built-in warehouse photo.
+     */
+    image?: (number | null) | Media;
+  };
+  numbers?: {
+    partnersLabel?: string | null;
+    brandsLabel?: string | null;
+    countriesLabel?: string | null;
+  };
+  whyPartner?: {
+    label?: string | null;
+    title?: string | null;
+    intro?: string | null;
+    items?:
+      | {
+          title?: string | null;
+          body?: string | null;
+          /**
+           * Drawn at the top of the card. Leave empty for no icon.
+           */
+          icon?:
+            | (
+                | 'regulatory'
+                | 'importation'
+                | 'distribution'
+                | 'promotion'
+                | 'science'
+                | 'marketing'
+                | 'affairs'
+                | 'coldchain'
+                | 'access'
+                | 'licensing'
+              )
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  capabilities?: {
+    label?: string | null;
+    title?: string | null;
+    intro?: string | null;
+    items?:
+      | {
+          title?: string | null;
+          body?: string | null;
+          /**
+           * Drawn at the top of the card. Leave empty for no icon.
+           */
+          icon?:
+            | (
+                | 'regulatory'
+                | 'importation'
+                | 'distribution'
+                | 'promotion'
+                | 'science'
+                | 'marketing'
+                | 'affairs'
+                | 'coldchain'
+                | 'access'
+                | 'licensing'
+              )
+            | null;
+          id?: string | null;
+        }[]
+      | null;
   };
   reach?: {
     label?: string | null;
@@ -575,13 +643,6 @@ export interface HomePage {
     label?: string | null;
     title?: string | null;
     body?: string | null;
-  };
-  numbers?: {
-    label?: string | null;
-    title?: string | null;
-    partnersLabel?: string | null;
-    brandsLabel?: string | null;
-    countriesLabel?: string | null;
   };
   purpose?: {
     label?: string | null;
@@ -728,6 +789,7 @@ export interface HomePageSelect<T extends boolean = true> {
     | {
         eyebrow?: T;
         title?: T;
+        titleHighlight?: T;
         subtitle?: T;
         primaryCta?: T;
         secondaryCta?: T;
@@ -739,6 +801,44 @@ export interface HomePageSelect<T extends boolean = true> {
         title?: T;
         body?: T;
         cta?: T;
+        image?: T;
+      };
+  numbers?:
+    | T
+    | {
+        partnersLabel?: T;
+        brandsLabel?: T;
+        countriesLabel?: T;
+      };
+  whyPartner?:
+    | T
+    | {
+        label?: T;
+        title?: T;
+        intro?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              body?: T;
+              icon?: T;
+              id?: T;
+            };
+      };
+  capabilities?:
+    | T
+    | {
+        label?: T;
+        title?: T;
+        intro?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              body?: T;
+              icon?: T;
+              id?: T;
+            };
       };
   reach?:
     | T
@@ -753,15 +853,6 @@ export interface HomePageSelect<T extends boolean = true> {
         label?: T;
         title?: T;
         body?: T;
-      };
-  numbers?:
-    | T
-    | {
-        label?: T;
-        title?: T;
-        partnersLabel?: T;
-        brandsLabel?: T;
-        countriesLabel?: T;
       };
   purpose?:
     | T

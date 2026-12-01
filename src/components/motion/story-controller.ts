@@ -14,7 +14,7 @@ import {
   type ChapterMode,
 } from '@/stage/story-timeline'
 
-import { burstAt, countUpWithin, revealWithin } from './effects'
+import { burstAt, countUpWithin, revealWithin, unveilWithin } from './effects'
 
 const REBUILD_DEBOUNCE_MS = 200
 /** A chapter's text reveals once its panel is this visible. */
@@ -225,6 +225,7 @@ export function createStoryController({
     revealed.add(chapter.plan.id)
     void revealWithin(chapter.section)
     void countUpWithin(chapter.section)
+    unveilWithin(chapter.section)
   }
 
   const syncPartnerCards = () => {

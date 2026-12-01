@@ -7,6 +7,7 @@ import * as THREE from 'three'
 import { buildRouteArc, geoToVector, KUWAIT, type CountryPlace, type GeoPoint } from './geo'
 import type { LabelElements } from './GlobeLabelLayer'
 import { GlobeLabels } from './GlobeLabels'
+import { settleGrab, type ReturnSpring } from './grab'
 import { staggeredProgress } from './orb-flight'
 import type { QualitySettings } from './quality'
 import { BRAND, brandGradient, clamp01, type LivePose } from './scene-shared'
@@ -23,6 +24,12 @@ const DOT_SIZE = 0.017
 const KUWAIT_LONGITUDE = THREE.MathUtils.degToRad(KUWAIT.longitude)
 // Tilt a little less than Kuwait's latitude so Kuwait rests just above the centre.
 const GLOBE_TILT = THREE.MathUtils.degToRad(KUWAIT.latitude) * 0.6
+
+/** Softer than the capsule's: a turned globe drifts on a while before it brings Kuwait back to the front. */
+const RETURN_SPRING: ReturnSpring = { stiffness: 2, damping: 2.2 }
+/** Smaller than this on screen, or fainter, the globe cannot be taken hold of. */
+const MIN_GRAB_RADIUS_PX = 80
+const MIN_GRAB_PRESENCE = 0.9
 
 const atmosphereVertexShader = /* glsl */ `
   varying vec3 vNormal;
@@ -125,7 +132,7 @@ interface GlobeProps {
 export function Globe({ live, origins, places, labels, settings }: GlobeProps) {
   const group = useRef<THREE.Group>(null)
   const beacon = useRef<THREE.Mesh>(null)
-  const { camera, viewport } = useThree()
+  const { camera, viewport, size } = useThree()
 
   const landDots = useLandDots(settings.globeDotStride)
   const dotTexture = useMemo(() => createDotTexture(), [])
@@ -180,26 +187,48 @@ export function Globe({ live, origins, places, labels, settings }: GlobeProps) {
     [materials, dotTexture],
   )
 
+  // A globe that is no longer drawn must not leave a place on screen that still catches the pointer.
+  useEffect(
+    () => () => {
+      stage.globeOnScreen.grabbable = false
+    },
+    [],
+  )
+
   // Face the beacon ring outward from the globe's surface.
   useEffect(() => {
     beacon.current?.lookAt(kuwaitPosition.clone().multiplyScalar(2))
   }, [kuwaitPosition])
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     const globe = group.current
     const pose = live.current
     if (!globe || !pose) return
 
+    // Once let go, the globe glides on, then turns back to Kuwait (see stage-grab.ts).
+    const grab = stage.globeGrab
+    settleGrab(grab, delta, RETURN_SPRING)
+
     const presence = clamp01(pose.globe)
     globe.visible = presence > 0.01
-    if (!globe.visible) return
+    if (!globe.visible) {
+      stage.globeOnScreen.grabbable = false
+      return
+    }
 
     const view = viewport.getCurrentViewport(camera, [0, 0, GLOBE_DEPTH])
     const radius = Math.min(stage.globe.radius * view.height, view.width * 0.46)
+    const drawnRadius = radius * (0.8 + 0.2 * presence)
 
     globe.position.set(stage.globe.x * view.width, stage.globe.y * view.height, GLOBE_DEPTH)
-    globe.scale.setScalar(radius * (0.8 + 0.2 * presence))
-    globe.rotation.set(GLOBE_TILT, -KUWAIT_LONGITUDE + pose.globeTurn, 0)
+    globe.scale.setScalar(drawnRadius)
+    globe.rotation.set(GLOBE_TILT + grab.tilt, -KUWAIT_LONGITUDE + pose.globeTurn + grab.spin, 0)
+
+    const onScreen = stage.globeOnScreen
+    onScreen.x = (stage.globe.x + 0.5) * size.width
+    onScreen.y = (0.5 - stage.globe.y) * size.height
+    onScreen.radius = (drawnRadius / view.height) * size.height
+    onScreen.grabbable = presence > MIN_GRAB_PRESENCE && onScreen.radius >= MIN_GRAB_RADIUS_PX
 
     materials.ocean.opacity = presence
     materials.dots.opacity = presence * 0.95

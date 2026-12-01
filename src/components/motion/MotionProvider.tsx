@@ -24,7 +24,7 @@ import {
 } from '@/stage/quality'
 import { stage } from '@/stage/stage-store'
 
-import { enableCapsuleGrab } from './capsule-grab'
+import { enableStageGrab } from './stage-grab'
 
 gsap.registerPlugin(ScrollTrigger)
 // Phone browsers resize the viewport as their address bar hides; that must not rebuild the story.
@@ -174,7 +174,7 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
 
     const onPointerMove = (event: PointerEvent) => {
       // While the capsule is held, its turn comes from the drag alone.
-      if (stage.grab.dragging) return
+      if (stage.capsuleGrab.dragging) return
       stage.pointer.x = (event.clientX / window.innerWidth) * 2 - 1
       stage.pointer.y = (event.clientY / window.innerHeight) * 2 - 1
     }
@@ -182,10 +182,10 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('pointermove', onPointerMove)
   }, [motionEnabled])
 
-  // The capsule can be taken hold of and turned.
+  // The capsule and the globe can be taken hold of and turned.
   useEffect(() => {
     if (!motionEnabled) return
-    return enableCapsuleGrab()
+    return enableStageGrab()
   }, [motionEnabled])
 
   // Back and Forward restore the earlier scroll position, so they must not be sent to the top.
