@@ -87,7 +87,8 @@ export default async function LocaleLayout({ children, params }: LocaleParams & 
         <MotionProvider>
           <div className="backdrop" aria-hidden="true" />
           <StageCanvas
-            origins={partners.map(({ latitude, longitude }) => ({ latitude, longitude }))}
+            origins={partners.map(({ latitude, longitude, country }) => ({ latitude, longitude, country }))}
+            destination={settings.address.country}
             brandCount={settings.stats.brandsCount}
           />
           <Header locale={locale} labels={dictionary.nav} />

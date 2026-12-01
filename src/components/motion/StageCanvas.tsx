@@ -1,9 +1,10 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useEffect } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 
-import type { GeoPoint } from '@/stage/geo'
+import { countryPlaces, type PartnerOrigin } from '@/stage/geo'
+import { GlobeLabelLayer } from '@/stage/GlobeLabelLayer'
 import { STAGE_READY_EVENT } from '@/stage/stage-store'
 
 import { useMotion } from './MotionProvider'
@@ -17,13 +18,17 @@ const MAX_BRAND_PARTICLES = 160
 
 interface StageCanvasProps {
   /** Partner headquarters, in display order. */
-  origins: GeoPoint[]
+  origins: PartnerOrigin[]
+  /** Name shown on the globe where the routes end. */
+  destination: string
   brandCount: number
 }
 
 /** The fixed 3D layer behind every page. Renders nothing when motion is off. */
-export function StageCanvas({ origins, brandCount }: StageCanvasProps) {
+export function StageCanvas({ origins, destination, brandCount }: StageCanvasProps) {
   const { tier, layout, lowerQuality, disableMotion } = useMotion()
+  const places = useMemo(() => countryPlaces(origins), [origins])
+  const labels = useRef<(HTMLDivElement | null)[]>([])
 
   // Once the scene has drawn its first frame, the hero's drawn capsule hands over to the real one.
   useEffect(() => {
@@ -45,10 +50,13 @@ export function StageCanvas({ origins, brandCount }: StageCanvasProps) {
           tier={tier}
           layout={layout}
           origins={origins}
+          places={places}
+          labels={labels}
           brandCount={Math.min(Math.max(Math.round(brandCount), 0), MAX_BRAND_PARTICLES)}
           onPerformanceDrop={lowerQuality}
         />
       </StageErrorBoundary>
+      <GlobeLabelLayer places={places} destination={destination} elements={labels} />
     </div>
   )
 }

@@ -75,6 +75,43 @@ export function buildRouteArc(
   })
 }
 
+/** A partner's headquarters and the country it is in. */
+export interface PartnerOrigin extends GeoPoint {
+  country: string
+}
+
+/** One label on the globe: a country, where to put it, and the first route that starts there. */
+export interface CountryPlace {
+  country: string
+  point: GeoPoint
+  /** Index, among all routes, of this country's first partner. */
+  routeIndex: number
+}
+
+/**
+ * One place per country, in first-seen order, at the middle of that
+ * country's partners. Partners with no country get no label.
+ */
+export function countryPlaces(origins: PartnerOrigin[]): CountryPlace[] {
+  const groups = new Map<string, { points: GeoPoint[]; routeIndex: number }>()
+  origins.forEach(({ country, latitude, longitude }, index) => {
+    const name = country.trim()
+    if (!name) return
+    const group = groups.get(name) ?? { points: [], routeIndex: index }
+    group.points.push({ latitude, longitude })
+    groups.set(name, group)
+  })
+
+  return [...groups].map(([country, { points, routeIndex }]) => ({
+    country,
+    routeIndex,
+    point: {
+      latitude: points.reduce((sum, point) => sum + point.latitude, 0) / points.length,
+      longitude: points.reduce((sum, point) => sum + point.longitude, 0) / points.length,
+    },
+  }))
+}
+
 /** Distinct values in first-seen order, ignoring blanks. */
 export function distinct(values: string[]): string[] {
   return [...new Set(values.map((value) => value.trim()).filter(Boolean))]

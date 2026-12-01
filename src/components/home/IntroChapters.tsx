@@ -3,6 +3,7 @@ import { Chapter } from '@/components/ui/Chapter'
 import type { HomeContent, MissionVisionContent } from '@/content/types'
 import type { LocaleCode } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionaries/en'
+import { Flag } from '@/stage/flags'
 
 import { CapsuleArt } from './CapsuleArt'
 
@@ -94,7 +95,9 @@ export function ReachChapter({ content, countries, labels }: ReachChapterProps) 
             {content.body}
           </p>
           {countries.length > 0 && (
-            <div className="mt-6" data-reveal>
+            // While the 3D globe is showing, it names these countries itself, so this list is
+            // kept for screen readers only (see .reach-countries in globals.css).
+            <div className="reach-countries mt-6" data-reveal>
               <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-frost-soft">
                 {labels.countriesHeading}
               </h3>
@@ -102,8 +105,9 @@ export function ReachChapter({ content, countries, labels }: ReachChapterProps) 
                 {countries.map((country) => (
                   <li
                     key={country}
-                    className="rounded-full border border-white/20 bg-white/5 px-3 py-1 text-sm font-semibold"
+                    className="flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-3 py-1 text-sm font-semibold"
                   >
+                    <Flag country={country} className="h-3 w-[18px] rounded-[2px]" />
                     {country}
                   </li>
                 ))}

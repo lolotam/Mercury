@@ -4,7 +4,9 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 
-import { buildRouteArc, geoToVector, KUWAIT, type GeoPoint } from './geo'
+import { buildRouteArc, geoToVector, KUWAIT, type CountryPlace, type GeoPoint } from './geo'
+import type { LabelElements } from './GlobeLabelLayer'
+import { GlobeLabels } from './GlobeLabels'
 import { staggeredProgress } from './orb-flight'
 import type { QualitySettings } from './quality'
 import { BRAND, brandGradient, clamp01, type LivePose } from './scene-shared'
@@ -114,10 +116,13 @@ interface GlobeProps {
   live: LivePose
   /** Partner headquarters; each gets a marker and a route to Kuwait. */
   origins: GeoPoint[]
+  /** One per partner country, for the labels over the globe. */
+  places: CountryPlace[]
+  labels: LabelElements
   settings: QualitySettings
 }
 
-export function Globe({ live, origins, settings }: GlobeProps) {
+export function Globe({ live, origins, places, labels, settings }: GlobeProps) {
   const group = useRef<THREE.Group>(null)
   const beacon = useRef<THREE.Mesh>(null)
   const { camera, viewport } = useThree()
@@ -215,7 +220,8 @@ export function Globe({ live, origins, settings }: GlobeProps) {
       beacon.current.scale.setScalar(1 + pulse * 2.2)
       materials.beacon.opacity = presence * (1 - pulse) * clamp01(pose.routes * 2)
     }
-  })
+    // Runs before the default callbacks, so the labels read this frame's pose of the globe.
+  }, -1)
 
   return (
     <group ref={group} visible={false}>
@@ -250,6 +256,15 @@ export function Globe({ live, origins, settings }: GlobeProps) {
       <mesh ref={beacon} position={kuwaitPosition} material={materials.beacon} renderOrder={3}>
         <ringGeometry args={[0.024, 0.03, 40]} />
       </mesh>
+
+      <GlobeLabels
+        live={live}
+        globe={group}
+        places={places}
+        elements={labels}
+        routeCount={origins.length}
+        routeStagger={ROUTE_STAGGER}
+      />
     </group>
   )
 }

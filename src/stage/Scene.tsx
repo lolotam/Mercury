@@ -7,8 +7,9 @@ import * as THREE from 'three'
 
 import { BrandParticles } from './BrandParticles'
 import { Capsule } from './Capsule'
-import type { GeoPoint } from './geo'
+import type { CountryPlace, GeoPoint } from './geo'
 import { Globe } from './Globe'
+import type { LabelElements } from './GlobeLabelLayer'
 import { Orbs } from './Orbs'
 import { poseKeys, type StagePose } from './pose'
 import { qualitySettings, type LayoutRange, type RenderTier } from './quality'
@@ -27,13 +28,17 @@ export interface SceneProps {
   layout: LayoutRange
   /** Partner headquarters, in display order. */
   origins: GeoPoint[]
+  /** One per partner country, for the labels over the globe. */
+  places: CountryPlace[]
+  /** The label elements laid over the canvas, which the globe moves into place. */
+  labels: LabelElements
   /** Number of brand particles. */
   brandCount: number
   /** Called when the frame rate stays low, so the page can drop a quality tier. */
   onPerformanceDrop: () => void
 }
 
-function StageContents({ tier, layout, origins, brandCount }: Omit<SceneProps, 'onPerformanceDrop'>) {
+function StageContents({ tier, layout, origins, places, labels, brandCount }: Omit<SceneProps, 'onPerformanceDrop'>) {
   const settings = qualitySettings[tier]
   const live = useRef<StagePose>({ ...stage.target })
   const intro = useRef(0)
@@ -89,7 +94,7 @@ function StageContents({ tier, layout, origins, brandCount }: Omit<SceneProps, '
       </Environment>
 
       <Ribbon live={live} layout={layout} />
-      <Globe live={live} origins={origins} settings={settings} />
+      <Globe live={live} origins={origins} places={places} labels={labels} settings={settings} />
       <BrandParticles live={live} anchors={anchors} count={brandCount} />
       <Orbs live={live} anchors={anchors} count={origins.length} />
       <Capsule live={live} anchors={anchors} glass={settings.glass} intro={intro} />

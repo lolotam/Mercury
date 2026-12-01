@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { isOverCapsule, wrapAngle, type CapsuleOnScreen } from '@/stage/capsule-hit'
-import { angularDistance, buildRouteArc, distinct, geoToVector, KUWAIT } from '@/stage/geo'
+import { angularDistance, buildRouteArc, countryPlaces, distinct, geoToVector, KUWAIT } from '@/stage/geo'
 import { orbFlight } from '@/stage/orb-flight'
 import { mixPose, pose } from '@/stage/pose'
 import {
@@ -146,6 +146,38 @@ describe('angularDistance', () => {
 describe('distinct', () => {
   it('keeps first-seen order and drops repeats and blanks', () => {
     expect(distinct(['Italy', 'India', ' Italy ', '', 'Spain'])).toEqual(['Italy', 'India', 'Spain'])
+  })
+})
+
+describe('countryPlaces', () => {
+  it('gives one place per country, in first-seen order, at the middle of its partners', () => {
+    const places = countryPlaces([
+      { country: 'Italy', latitude: 44, longitude: 10 },
+      { country: 'India', latitude: 20, longitude: 78 },
+      { country: ' Italy ', latitude: 42, longitude: 14 },
+    ])
+
+    expect(places).toEqual([
+      { country: 'Italy', routeIndex: 0, point: { latitude: 43, longitude: 12 } },
+      { country: 'India', routeIndex: 1, point: { latitude: 20, longitude: 78 } },
+    ])
+  })
+
+  it('points each place at the route of its first partner, not its own position in the list', () => {
+    const places = countryPlaces([
+      { country: 'Spain', latitude: 40, longitude: -4 },
+      { country: 'Spain', latitude: 41, longitude: 2 },
+      { country: 'Türkiye', latitude: 41, longitude: 29 },
+    ])
+
+    expect(places.map(({ country, routeIndex }) => [country, routeIndex])).toEqual([
+      ['Spain', 0],
+      ['Türkiye', 2],
+    ])
+  })
+
+  it('leaves out partners with no country', () => {
+    expect(countryPlaces([{ country: '  ', latitude: 0, longitude: 0 }])).toEqual([])
   })
 })
 
