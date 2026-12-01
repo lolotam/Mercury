@@ -108,4 +108,14 @@ export const partnerSeeds: PartnerSeed[] = [
     longitude: -3.2,
     description: 'Medicines, food supplements and other health products.',
   },
+  {
+    name: 'Alinter Group',
+    logoFile: 'alinter.png',
+    website: 'https://www.alinter.co.uk/',
+    country: 'United Kingdom',
+    city: 'Abingdon',
+    latitude: 51.67,
+    longitude: -1.28,
+    description: 'Licensed medicines, consumer healthcare products and nutritional supplements.',
+  },
 ]

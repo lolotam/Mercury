@@ -36,28 +36,33 @@ async function uploadPartnerLogo(payload: Payload, seed: PartnerSeed): Promise<n
   }
 }
 
+/** Adds one verified partner, published, at the given place in the list. */
+export async function createPartner(payload: Payload, seed: PartnerSeed, order: number): Promise<void> {
+  const logo = await uploadPartnerLogo(payload, seed)
+  await payload.create({
+    collection: 'partners',
+    locale: defaultLocale,
+    data: {
+      name: seed.name,
+      logo,
+      website: seed.website,
+      country: seed.country,
+      city: seed.city,
+      latitude: seed.latitude,
+      longitude: seed.longitude,
+      description: seed.description,
+      order,
+      published: true,
+    },
+  })
+}
+
 async function seedPartners(payload: Payload): Promise<void> {
   const existing = await payload.count({ collection: 'partners' })
   if (existing.totalDocs > 0) return
 
   for (const [index, seed] of partnerSeeds.entries()) {
-    const logo = await uploadPartnerLogo(payload, seed)
-    await payload.create({
-      collection: 'partners',
-      locale: defaultLocale,
-      data: {
-        name: seed.name,
-        logo,
-        website: seed.website,
-        country: seed.country,
-        city: seed.city,
-        latitude: seed.latitude,
-        longitude: seed.longitude,
-        description: seed.description,
-        order: index + 1,
-        published: true,
-      },
-    })
+    await createPartner(payload, seed, index + 1)
   }
   payload.logger.info(`Seed: created ${partnerSeeds.length} partners.`)
 }

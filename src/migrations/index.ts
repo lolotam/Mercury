@@ -5,6 +5,7 @@ import * as migration_20261201_101222_hero_statement_capabilities from './202612
 import * as migration_20261201_105148_remove_why_partner from './20261201_105148_remove_why_partner';
 import * as migration_20261201_105437_remove_hero_secondary_button from './20261201_105437_remove_hero_secondary_button';
 import * as migration_20261201_134236_hero_slogan_statement from './20261201_134236_hero_slogan_statement';
+import * as migration_20261201_135500_add_alinter_partner from './20261201_135500_add_alinter_partner';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261201_134236_hero_slogan_statement.up,
     down: migration_20261201_134236_hero_slogan_statement.down,
-    name: '20261201_134236_hero_slogan_statement'
+    name: '20261201_134236_hero_slogan_statement',
+  },
+  {
+    up: migration_20261201_135500_add_alinter_partner.up,
+    down: migration_20261201_135500_add_alinter_partner.down,
+    name: '20261201_135500_add_alinter_partner',
   },
 ];

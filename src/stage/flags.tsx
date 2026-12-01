@@ -73,6 +73,16 @@ const flags: Record<string, ReactNode> = {
       <circle cx={15} cy={10} r={0.6} fill="#000080" />
     </>
   ),
+  // The diagonals are drawn as plain white-edged red bars; their offsets would not show at this size.
+  'united kingdom': (
+    <>
+      <rect width={WIDTH} height={HEIGHT} fill="#012169" />
+      <path d={`M0,0 L${WIDTH},${HEIGHT} M${WIDTH},0 L0,${HEIGHT}`} stroke="#fff" strokeWidth={4} />
+      <path d={`M0,0 L${WIDTH},${HEIGHT} M${WIDTH},0 L0,${HEIGHT}`} stroke="#C8102E" strokeWidth={1.6} />
+      <path d={`M15,0 V${HEIGHT} M0,10 H${WIDTH}`} stroke="#fff" strokeWidth={6.6} />
+      <path d={`M15,0 V${HEIGHT} M0,10 H${WIDTH}`} stroke="#C8102E" strokeWidth={4} />
+    </>
+  ),
   kuwait: (
     <>
       <rect width={WIDTH} height={HEIGHT / 3} fill="#007A3D" />
@@ -90,6 +100,10 @@ const aliases: Record<string, string> = {
   usa: 'united states',
   'united states of america': 'united states',
   us: 'united states',
+  uk: 'united kingdom',
+  'great britain': 'united kingdom',
+  britain: 'united kingdom',
+  england: 'united kingdom',
   // Arabic names, for when the site's Arabic copy is turned on.
   'إيطاليا': 'italy',
   'إسبانيا': 'spain',
@@ -97,6 +111,7 @@ const aliases: Record<string, string> = {
   'تركيا': 'türkiye',
   'باكستان': 'pakistan',
   'الهند': 'india',
+  'المملكة المتحدة': 'united kingdom',
   'الكويت': 'kuwait',
 }
 

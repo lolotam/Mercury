@@ -103,6 +103,20 @@ describe('CMS with a fresh database', () => {
       }
     })
 
+    it('adds a partner verified later to a database seeded before it, once', async () => {
+      const { up } = await import('@/migrations/20261201_135500_add_alinter_partner')
+      const args = { payload } as Parameters<typeof up>[0]
+      await payload.delete({ collection: 'partners', where: { name: { equals: 'Alinter Group' } } })
+
+      await up(args)
+      await up(args)
+
+      const added = await payload.find({ collection: 'partners', where: { name: { equals: 'Alinter Group' } }, depth: 1 })
+      expect(added.docs).toHaveLength(1)
+      expect(added.docs[0]).toMatchObject({ country: 'United Kingdom', published: true })
+      expect(added.docs[0]?.logo).toMatchObject({ url: expect.stringContaining('/api/media/file/') })
+    })
+
     it('seeds the company facts from the built-in defaults', async () => {
       const settings = await payload.findGlobal({ slug: 'site-settings' })
 
