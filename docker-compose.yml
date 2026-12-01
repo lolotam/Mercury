@@ -23,8 +23,6 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       SMTP_FROM: ${SMTP_FROM:-no-reply@mercury-pharma.com}
-      # Optional: "true" shows "To be added" markers for missing contact details.
-      NEXT_PUBLIC_SHOW_PLACEHOLDERS: ${NEXT_PUBLIC_SHOW_PLACEHOLDERS:-}
       # Optional: cookie-free analytics (Umami).
       NEXT_PUBLIC_UMAMI_SRC: ${NEXT_PUBLIC_UMAMI_SRC:-}
       NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${NEXT_PUBLIC_UMAMI_WEBSITE_ID:-}

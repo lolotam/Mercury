@@ -26,9 +26,6 @@ export const en = {
     purpose: 'Mission & vision',
     contact: 'Contact',
   },
-  partners: {
-    visit: 'Visit the website of',
-  },
   reach: {
     destination: 'Kuwait',
     countriesHeading: 'Partner countries',
@@ -38,7 +35,6 @@ export const en = {
     phoneHeading: 'Phone',
     emailHeading: 'Email',
     hoursHeading: 'Working hours',
-    pending: 'To be added',
   },
   form: {
     title: 'Send an inquiry',

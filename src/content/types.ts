@@ -4,6 +4,8 @@
  * An empty string means "not supplied yet".
  */
 
+import type { ValueIconKey } from './value-icons'
+
 export interface SiteSettingsContent {
   brandName: string
   legalName: string
@@ -68,17 +70,21 @@ export interface AboutContent {
   cta: { title: string; body: string; button: string }
 }
 
+export interface ValueContent extends TitledText {
+  /** Empty: the value shows its number instead. */
+  icon: ValueIconKey | ''
+}
+
 export interface MissionVisionContent {
   hero: { label: string; title: string; intro: string }
   mission: TitledText
   vision: TitledText
-  values: { title: string; items: TitledText[] }
+  values: { title: string; items: ValueContent[] }
 }
 
 export interface PartnerContent {
   id: string
   name: string
-  website: string
   country: string
   city: string
   latitude: number

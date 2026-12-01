@@ -29,9 +29,9 @@ export const group = (name: string, fields: Field[], label?: string): Field => (
   ...(label ? { label } : {}),
 })
 
-/** A repeatable list of title + body items, such as services or values. */
-export const titledItems = (name: string): Field => ({
+/** A repeatable list of title + body items, such as services or values, with any further fields each item needs. */
+export const titledItems = (name: string, moreFields: Field[] = []): Field => ({
   name,
   type: 'array',
-  fields: [text('title'), longText('body')],
+  fields: [text('title'), longText('body'), ...moreFields],
 })

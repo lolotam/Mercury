@@ -40,7 +40,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <AboutChapter locale={locale} content={content.about} />
       <ServicesChapter content={about.services} />
       <ReachChapter content={content.reach} countries={countries} labels={dictionary.reach} />
-      <PartnersChapter content={content.partners} partners={partners} dictionary={dictionary} />
+      <PartnersChapter content={content.partners} partners={partners} />
       <NumbersChapter content={content.numbers} stats={settings.stats} countryCount={countries.length} />
       <PurposeChapter locale={locale} content={content.purpose} missionVision={missionVision} />
       <ContactChapter content={content.contact} settings={settings} dictionary={dictionary} />

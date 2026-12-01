@@ -123,7 +123,6 @@ export function createStoryController({
     cards.forEach((card) => {
       card.style.opacity = ''
       card.style.transform = ''
-      card.style.pointerEvents = ''
       delete card.dataset.burst
     })
   }
@@ -234,8 +233,6 @@ export function createStoryController({
       const arrived = smoothstep(CARD_APPEARS_FROM, 1, orbFlight(stage.target.orbs, index, cards.length))
       card.style.opacity = arrived.toFixed(3)
       card.style.transform = `scale(${(0.86 + 0.14 * arrived).toFixed(3)})`
-      // Never 'auto': that would let a card take clicks while its whole panel is faded out.
-      card.style.pointerEvents = arrived > 0.5 ? '' : 'none'
 
       if (arrived >= 1 && card.dataset.burst !== 'done') {
         card.dataset.burst = 'done'
@@ -295,16 +292,12 @@ export function createStoryController({
   const onFocusIn = (event: FocusEvent) => {
     const target = event.target instanceof HTMLElement ? event.target : null
     const chapter = chapters.find((candidate) => target && candidate.section.contains(target))
-    if (!chapter || chapter.mode !== 'pin' || !target) return
+    if (!chapter || chapter.mode !== 'pin') return
 
-    // An empty inline opacity means the element has not been faded at all.
-    const isCard = target.matches('[data-partner-card]')
-    const faded = isCard ? target : chapter.panel
-    if (Number(faded?.style.opacity || 1) > 0.9) return
+    // An empty inline opacity means the panel has not been faded at all.
+    if (Number(chapter.panel?.style.opacity || 1) > 0.9) return
 
-    // Partner cards only appear at the end of their chapter's scene.
-    const sceneEnd = chapter.top + Math.max(chapter.height - window.innerHeight, 0)
-    scrollTo(isCard ? sceneEnd : chapter.top)
+    scrollTo(chapter.top)
   }
 
   const scheduleRebuild = () => {

@@ -9,15 +9,17 @@ import type {
  * Default English copy. It seeds an empty database and backs up any field an
  * editor leaves blank.
  *
- * The copy is a neutral draft for the owner to review. It states only what
- * the owner supplied (company name, address, partner and brand counts) and
- * makes no medical, regulatory or historical claim.
+ * The slogan, the Home hero, the mission, the vision and the core values are
+ * the owner's own wording, supplied on 2026-12-01; so are the company name,
+ * address, contact details, and partner and brand counts. Everything else is
+ * a neutral draft for the owner to review, and makes no medical, regulatory
+ * or historical claim of its own.
  */
 
 export const defaultSiteSettings: SiteSettingsContent = {
   brandName: 'Mercury International Co.',
   legalName: 'Mercury International Co. for Import of Medicines and Medical Supplies W.L.L',
-  tagline: 'Import and distribution of medicines and medical supplies in Kuwait.',
+  tagline: 'One Partner. Every Gulf Market.',
   foundedYear: '',
   address: {
     line1: 'Sheikha Complex, Floor 5, Office 5',
@@ -27,9 +29,9 @@ export const defaultSiteSettings: SiteSettingsContent = {
     country: 'Kuwait',
   },
   contact: {
-    phone: '',
-    email: '',
-    hours: '',
+    phone: '+965 5666 6812',
+    email: 'info@mercury-pharma.com',
+    hours: '8:30 am to 4:00 pm',
   },
   socials: {
     linkedin: '',
@@ -45,10 +47,10 @@ export const defaultSiteSettings: SiteSettingsContent = {
 
 export const defaultHomeContent: HomeContent = {
   hero: {
-    eyebrow: 'Medicines and medical supplies · Kuwait',
-    title: 'International healthcare brands, delivered to Kuwait.',
+    eyebrow: 'Your Exclusive Gateway to GCC Healthcare',
+    title: 'One Partner. Every Gulf Market.',
     subtitle:
-      'Mercury International Co. imports medicines and medical supplies from manufacturers around the world and brings them to pharmacies, hospitals and clinics in Kuwait.',
+      'Mercury International Company partners with leading global pharmaceutical manufacturers to deliver compliant, life-enhancing therapies across all six Gulf Cooperation Council markets.',
     primaryCta: 'Become a partner',
     secondaryCta: 'Meet our partners',
   },
@@ -66,7 +68,7 @@ export const defaultHomeContent: HomeContent = {
   partners: {
     label: 'Our partners',
     title: 'The manufacturers we work with.',
-    body: 'Each partner is an established manufacturer in its own field. Select a logo to visit the partner’s website.',
+    body: 'Each partner is an established manufacturer in its own field.',
   },
   numbers: {
     label: 'In numbers',
@@ -144,30 +146,34 @@ export const defaultMissionVisionContent: MissionVisionContent = {
   },
   mission: {
     title: 'Our mission',
-    body: 'To make quality medicines and medical supplies from international manufacturers reliably available to healthcare providers and patients in Kuwait.',
+    body: 'Our mission is to bridge world-class pharmaceutical manufacturers with healthcare providers and patients across the GCC. Through deep regulatory expertise, certified cold-chain infrastructure, and exclusive commercial partnerships, we ensure vital, life-enhancing therapies reach every Gulf market safely, efficiently, and without compromise.',
   },
   vision: {
     title: 'Our vision',
-    body: 'To be a preferred partner in Kuwait for international healthcare manufacturers, and for the providers who rely on their products.',
+    body: 'To be the premier, most trusted pharmaceutical partner in the GCC—setting the regional benchmark for compliant market access, supply chain excellence, and seamless delivery of global healthcare innovation.',
   },
   values: {
-    title: 'Our values',
+    title: 'Core values',
     items: [
       {
-        title: 'Integrity',
-        body: 'We deal openly and fairly with our partners, our customers and the authorities.',
+        title: 'Uncompromising Compliance',
+        body: 'We adhere strictly to international Good Distribution Practices (GDP) and local Ministry of Health regulations across every GCC border, safeguarding product integrity from manufacturer to patient.',
+        icon: 'shield',
       },
       {
-        title: 'Reliability',
-        body: 'We aim to deliver what we promise, when we promise it.',
+        title: 'Precision & Reliability',
+        body: 'Through certified cold-chain infrastructure and agile logistics, we ensure critical therapies are stored, tracked, and delivered on time, every time—without fail.',
+        icon: 'cold-chain',
       },
       {
-        title: 'Partnership',
-        body: 'We build long-term relationships with the companies we represent.',
+        title: 'Trusted Partnership',
+        body: 'As exclusive regional representatives, we act as a true extension of our global principals, protecting brand equity and driving sustainable commercial growth across all six Gulf markets.',
+        icon: 'handshake',
       },
       {
-        title: 'Care',
-        body: 'The people who use these products are at the centre of our decisions.',
+        title: 'Patient-First Impact',
+        body: 'Behind every shipment is a patient relying on life-enhancing care; this responsibility drives our speed, accuracy, and commitment to elevating regional healthcare standards.',
+        icon: 'heart',
       },
     ],
   },

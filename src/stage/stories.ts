@@ -234,7 +234,8 @@ const missionVision: ChapterPlan[] = [
     id: 'mv-values',
     mode: 'flow',
     poses: {
-      desktop: { enter: pose({ x: 0.39, y: 0.27, scale: 0.2, roll: 1.1, tilt: 0.2, spin: 4.4, ribbon: 0.4 }) },
+      // Beside the values, filling up as they arrive.
+      desktop: { enter: pose({ x: 0.33, y: 0, scale: 0.4, roll: 0.25, tilt: 0.15, spin: 4.4, fill: 0.95, ribbon: 0.4 }) },
       tablet: { enter: gone({ spin: 4.4, ribbon: 0.4 }) },
       phone: { enter: gone({ spin: 4.4, ribbon: 0.3 }) },
     },

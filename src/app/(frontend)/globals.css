@@ -350,14 +350,143 @@
     box-shadow: 0 2px 20px -12px color-mix(in oklab, var(--color-steel-deep) 45%, transparent);
   }
 
-  .pending {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.15rem 0.6rem;
-    border: 1px dashed currentColor;
+  /* ---------- Core values rail ---------- */
+
+  .values-rail {
+    --node: 3.25rem;
+    --gap: 1.25rem;
+    display: grid;
+    gap: var(--gap);
+  }
+
+  .value {
+    /* Where this value sits along the rail, from 0 at the first to 1 at the last, and the
+       brand gradient's colour at that point and at the next value's. */
+    --at: calc(var(--i) / max(var(--count) - 1, 1));
+    --at-next: calc((var(--i) + 1) / max(var(--count) - 1, 1));
+    --tint: color-mix(
+      in oklab,
+      color-mix(in oklab, var(--color-ember), var(--color-crimson) calc(clamp(0, var(--at) * 2, 1) * 100%)),
+      var(--color-steel) calc(clamp(0, var(--at) * 2 - 1, 1) * 100%)
+    );
+    --tint-next: color-mix(
+      in oklab,
+      color-mix(in oklab, var(--color-ember), var(--color-crimson) calc(clamp(0, var(--at-next) * 2, 1) * 100%)),
+      var(--color-steel) calc(clamp(0, var(--at-next) * 2 - 1, 1) * 100%)
+    );
+    /* How much of the rail below this value's node is filled, and how far its card has
+       arrived, each from 0 to 1. The page script moves both with the scroll. */
+    --segment: 1;
+    --arrive: 1;
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--node) minmax(0, 1fr);
+    column-gap: 0.9rem;
+    align-items: start;
+  }
+
+  @media (width >= 48rem) {
+    .values-rail {
+      --node: 3.75rem;
+      --gap: 1.5rem;
+    }
+
+    .value {
+      column-gap: 1.5rem;
+    }
+  }
+
+  /* The rail from this value's node to the next one's: a track, and a fill that grows along it. */
+  .value:not(:last-child)::before,
+  .value:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: calc(var(--node) / 2 - 1px);
+    top: calc(var(--node) / 2);
+    width: 2px;
+    height: calc(100% + var(--gap));
+  }
+
+  .value::before {
+    background-color: var(--color-line);
+  }
+
+  .value::after {
+    background: linear-gradient(var(--tint), var(--tint-next));
+    transform-origin: top;
+    scale: 1 var(--segment);
+  }
+
+  .value__node {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--node);
+    height: var(--node);
+    border: 2px solid var(--tint);
     border-radius: 999px;
-    font-size: 0.8rem;
-    opacity: 0.75;
+    background-color: #fff;
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--tint) 16%, transparent);
+    color: var(--color-steel-dark);
+    font-family: var(--font-display);
+    font-weight: 600;
+    transition:
+      border-color 400ms ease,
+      box-shadow 400ms ease,
+      scale 500ms var(--ease-out-expo);
+  }
+
+  .value__node svg {
+    width: 46%;
+    height: 46%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* The card rises, grows and clears as it arrives. These follow the scroll directly, so
+     they have no transition; the lift on hover uses `top`, which does. */
+  .value__card {
+    position: relative;
+    top: 0;
+    padding: 1.15rem 1.25rem 1.3rem;
+    opacity: var(--arrive);
+    translate: 0 calc((1 - var(--arrive)) * 3rem);
+    scale: calc(0.93 + var(--arrive) * 0.07);
+    transition:
+      border-color 200ms ease,
+      box-shadow 200ms ease,
+      top 200ms ease;
+  }
+
+  @media (width >= 48rem) {
+    .value__card {
+      padding: 1.4rem 1.6rem 1.6rem;
+    }
+  }
+
+  .value__card:hover {
+    border-color: var(--tint);
+    box-shadow: 0 18px 36px -22px color-mix(in oklab, var(--color-steel-deep) 70%, transparent);
+    top: -3px;
+  }
+
+  /* The value's number, large and faint, in the corner of its card. */
+  .value__numeral {
+    position: absolute;
+    inset-inline-end: 1.1rem;
+    top: 0.7rem;
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--tint);
+    opacity: 0.22;
+    pointer-events: none;
   }
 
   /* ---------- Partner cards ---------- */
@@ -372,14 +501,6 @@
     min-height: 4.75rem;
     padding: 0.6rem;
     text-align: center;
-    transition:
-      border-color 150ms ease,
-      box-shadow 150ms ease;
-  }
-
-  .partner-card:hover {
-    border-color: var(--color-steel);
-    box-shadow: 0 10px 30px -14px color-mix(in oklab, var(--color-steel-deep) 60%, transparent);
   }
 
   .partner-card img {
@@ -588,6 +709,24 @@ html.capsule-grabbing * {
    before first paint, so nothing is hidden when scripts are unavailable. */
 html.js[data-motion='on'] [data-reveal] {
   opacity: 0;
+}
+
+/* With motion on, each core value waits for the scroll: its rail is empty and its card away
+   until the page script moves them, its node sits small and grey until the rail reaches
+   it, and its icon stays hidden until the pen starts to draw it. */
+html.js[data-motion='on'] .value {
+  --segment: 0;
+  --arrive: 0;
+}
+
+html.js[data-motion='on'] .value:not([data-reached]) .value__node {
+  border-color: var(--color-line);
+  box-shadow: none;
+  scale: 0.82;
+}
+
+html.js[data-motion='on'] .value:not([data-drawn]) [data-draw] {
+  visibility: hidden;
 }
 
 /* With the 3D stage running, the drawn capsule fades out and the real one takes over. */

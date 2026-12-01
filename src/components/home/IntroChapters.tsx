@@ -15,7 +15,8 @@ export function HeroChapter({ locale, content }: HeroChapterProps) {
   return (
     <Chapter id="hero" span={1.5} labelledBy="hero-title">
       <div className="shell">
-        <div className="max-w-[40rem] desk:max-w-[39rem]">
+        {/* Wide enough on desktops for the slogan's second sentence to stay on one line, clear of the capsule. */}
+        <div className="max-w-[40rem] desk:max-w-[44rem]">
           <p className="eyebrow" data-reveal>
             {content.eyebrow}
           </p>

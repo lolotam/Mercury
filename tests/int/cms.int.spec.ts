@@ -108,7 +108,14 @@ describe('CMS with a fresh database', () => {
 
       expect(settings.brandName).toBe(defaultSiteSettings.brandName)
       expect(settings.address).toMatchObject(defaultSiteSettings.address)
+      expect(settings.contact).toMatchObject(defaultSiteSettings.contact)
       expect(settings.stats).toMatchObject(defaultSiteSettings.stats)
+    })
+
+    it('seeds each core value with the icon chosen for it', async () => {
+      const page = await payload.findGlobal({ slug: 'mission-vision-page' })
+
+      expect(page.values?.items?.map((item) => item.icon)).toEqual(['shield', 'cold-chain', 'handshake', 'heart'])
     })
 
     it('does not seed again, or overwrite an edit, when the server restarts', async () => {

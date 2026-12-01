@@ -21,17 +21,13 @@ test.describe('Public site', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   })
 
-  test('every partner card links out to the partner in a new tab', async ({ page }) => {
+  test('partner logos are shown as pictures that lead nowhere', async ({ page }) => {
     await page.goto('http://localhost:3000/en')
+    const partners = page.locator('#partners')
 
-    const cards = page.locator('[data-partner-card]')
-    await expect(cards.first()).toBeVisible()
-
-    for (const card of await cards.all()) {
-      await expect(card).toHaveAttribute('href', /^https?:\/\//)
-      await expect(card).toHaveAttribute('target', '_blank')
-      await expect(card).toHaveAttribute('rel', /noopener/)
-    }
+    await expect(partners.locator('[data-partner-card] img').first()).toBeVisible()
+    await expect(partners.getByText('Buona · Italy')).toBeVisible()
+    await expect(partners.getByRole('link')).toHaveCount(0)
   })
 
   test('the About and Mission pages open from the main navigation', async ({ page }) => {
@@ -46,6 +42,38 @@ test.describe('Public site', () => {
     await navigation.getByRole('link', { name: 'Mission & Vision' }).click()
     await expect(page).toHaveURL(/\/en\/mission-vision$/, FIRST_VISIT)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  })
+
+  test('the footer gives the phone as a dialable link, the email as a mail link, and the hours', async ({
+    page,
+  }) => {
+    await page.goto('http://localhost:3000/en')
+    const footer = page.getByRole('contentinfo')
+
+    await expect(footer.getByRole('link', { name: '+965 5666 6812' })).toHaveAttribute('href', 'tel:+96556666812')
+    await expect(footer.getByRole('link', { name: 'info@mercury-pharma.com' })).toHaveAttribute(
+      'href',
+      'mailto:info@mercury-pharma.com',
+    )
+    await expect(footer).toContainText('8:30 am to 4:00 pm')
+  })
+
+  test('with motion off, every core value is on the page without waiting for a scroll', async ({ page }) => {
+    await page.goto('http://localhost:3000/en/mission-vision')
+
+    const values = page.locator('#mv-values')
+    await expect(values.getByRole('heading', { level: 2 })).toHaveText('Core values')
+    await expect(values.getByRole('heading', { level: 3 })).toHaveText([
+      'Uncompromising Compliance',
+      'Precision & Reliability',
+      'Trusted Partnership',
+      'Patient-First Impact',
+    ])
+    const cards = values.getByRole('article')
+    await expect(cards).toHaveCount(4)
+    for (const card of await cards.all()) {
+      await expect(card).toHaveCSS('opacity', '1')
+    }
   })
 
   test('an incomplete inquiry is refused and keeps what was typed', async ({ page }) => {

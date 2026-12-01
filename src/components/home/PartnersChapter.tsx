@@ -1,35 +1,30 @@
 import { Chapter } from '@/components/ui/Chapter'
 import type { HomeContent, PartnerContent } from '@/content/types'
-import type { Dictionary } from '@/i18n/dictionaries/en'
 
 interface PartnersChapterProps {
   content: HomeContent['partners']
   partners: PartnerContent[]
-  dictionary: Dictionary
 }
 
-function PartnerCard({ partner, dictionary }: { partner: PartnerContent; dictionary: Dictionary }) {
+/** A partner's logo and name. It is a picture, not a link: the owner chose not to send visitors away. */
+function PartnerCard({ partner }: { partner: PartnerContent }) {
   return (
-    <a
-      data-partner-card
-      href={partner.website}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`${dictionary.partners.visit} ${partner.name} ${dictionary.a11y.opensInNewTab}`}
-      title={partner.description || undefined}
-      className="card partner-card"
-    >
+    <div data-partner-card className="card partner-card">
       {partner.logoUrl ? (
-        // Logos are small files in mixed formats, including SVG, served as stored.
+        // Logos are small files in mixed formats, including SVG, served as stored. The
+        // caption below names the partner, so the picture itself needs no description.
         // eslint-disable-next-line @next/next/no-img-element
         <img src={partner.logoUrl} alt="" loading="lazy" decoding="async" />
       ) : (
-        <span className="font-display text-sm font-semibold tab:text-base">{partner.name}</span>
+        <span aria-hidden="true" className="font-display text-sm font-semibold tab:text-base">
+          {partner.name}
+        </span>
       )}
-      <span className="hidden text-xs font-semibold text-ink-soft tab:block">
+      {/* On phones there is no room to show the caption, but screen readers still get it. */}
+      <span className="sr-only text-xs font-semibold text-ink-soft tab:not-sr-only">
         {partner.name} · {partner.country}
       </span>
-    </a>
+    </div>
   )
 }
 
@@ -37,7 +32,7 @@ function PartnerCard({ partner, dictionary }: { partner: PartnerContent; diction
  * The partner logo wall. With motion on, each card appears as its light orb
  * lands on it (see StoryDriver); with motion off the cards are simply there.
  */
-export function PartnersChapter({ content, partners, dictionary }: PartnersChapterProps) {
+export function PartnersChapter({ content, partners }: PartnersChapterProps) {
   return (
     <Chapter
       id="partners"
@@ -62,7 +57,7 @@ export function PartnersChapter({ content, partners, dictionary }: PartnersChapt
         <ul className="mt-5 grid grid-cols-3 gap-2 tab:mt-8 tab:gap-4 desk:grid-cols-5">
           {partners.map((partner) => (
             <li key={partner.id}>
-              <PartnerCard partner={partner} dictionary={dictionary} />
+              <PartnerCard partner={partner} />
             </li>
           ))}
         </ul>

@@ -32,7 +32,7 @@ Out of scope for version 1: customer login, ordering, product catalog, product m
 | Animation libraries | Three.js (3D), GSAP ScrollTrigger (scroll timeline), Anime.js (logo line-drawing, text and number reveals), mo.js (bursts), Lenis (smooth scroll) |
 | Video | HyperFrames renders the site's own scenes to MP4: a hero loop for weak devices and a short launch teaser. Remotion is not used. |
 | Generated imagery | Higgsfield, abstract only (glass, liquid, light in brand colours). No generated people, warehouses or products. Cost is shown to the owner before any generation. |
-| Partner logos | Official files from each partner's own site, original colours, each linking to the partner's site |
+| Partner logos | Official files from each partner's own site, original colours, shown as pictures without links |
 | Analytics | Cookie-free, self-hosted (Umami). No consent banner needed. |
 | Hosting | Docker image. The owner deploys it to a new Dokploy server; DNS stays on Cloudflare. |
 
@@ -107,7 +107,7 @@ Globals (page copy is localized; company and legal names are not):
 | `site-settings` | Company names, address, P.O. box, postal code, phone, email, working hours, social links, partner count, brand count, inquiry recipient email |
 | `home-page` | Text for each Home chapter |
 | `about-page` | Text for the About page |
-| `mission-vision-page` | Mission text, vision text, values |
+| `mission-vision-page` | Mission text, vision text, core values (each with an optional icon) |
 
 Latitude and longitude on a partner place its route on the globe. On first start with an empty database the app seeds the verified partners and the default English copy, so a fresh deploy shows a complete site.
 
@@ -133,7 +133,7 @@ Home chapters:
 | 1 | Hero | A drawn outline of the capsule (Anime.js line-drawing) hands over to the glass capsule; its liquid sloshes with scroll speed and the capsule leans toward the pointer | Headline, primary and secondary buttons |
 | 2 | About | Capsule moves aside and settles | Short introduction, link to `/about` |
 | 3 | Global reach (dark) | Dotted globe; routes from each partner country converge on Kuwait; capsule travels the route | Partner countries, leading to Kuwait |
-| 4 | Partners | Cap twists off; one light orb per partner flies out | mo.js burst, partner logo cards linking to partner sites |
+| 4 | Partners | Cap twists off; one light orb per partner flies out | mo.js burst, partner logo cards (pictures only; the owner chose on 2026-12-01 not to link to partner sites) |
 | 5 | Numbers | One particle per brand spirals out of the capsule into a halo | Partner, brand and country counters (Anime.js) |
 | 6 | Mission and Vision | The logo's orange-red-blue band becomes a flowing ribbon | Mission and vision teasers, link to `/mission-vision` |
 | 7 | Contact | Capsule withdraws; the ribbon fades | Inquiry form, address, footer |
@@ -141,6 +141,8 @@ Home chapters:
 Between About and Global reach, a "What we do" chapter lists the three services, each with a short abstract video clip played by scrolling: the chapter pins and the three clips play one after another, forward when scrolling down and back when scrolling up. On phones the cards stack and each clip follows its own card up the screen.
 
 `/about` and `/mission-vision` reuse the same stage with shorter keyframe sets.
+
+On `/mission-vision` the core values are stations on a vertical rail in the brand gradient. The rail fills with the scroll, each value's card rises into place as the rail nears it, and when the rail reaches a value its node lights up, a mo.js burst fires and its icon is drawn by pen (Anime.js). The rail and cards follow the scroll in both directions. On desktops the capsule stands beside the rail and fills up as the values arrive.
 
 Every partner orb, route and logo card is generated from the `partners` collection, so adding a partner in the admin panel adds it to the story.
 
@@ -187,7 +189,7 @@ Delivered as a `Dockerfile` and a `docker-compose.yml`. The owner deploys them o
 | Port | 3000 |
 | Volumes | `/app/data` (SQLite file), `/app/media` (uploads) |
 | Required env | `PAYLOAD_SECRET` |
-| Optional env | `DATABASE_URL` (image default `file:/app/data/mercury.db`), `NEXT_PUBLIC_SITE_URL` (compose default `https://www.mercury-pharma.com`), `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `NEXT_PUBLIC_UMAMI_SRC`, `NEXT_PUBLIC_UMAMI_WEBSITE_ID`, `NEXT_PUBLIC_SHOW_PLACEHOLDERS`, `MEDIA_DIR`, `SEED_ASSETS_DIR` |
+| Optional env | `DATABASE_URL` (image default `file:/app/data/mercury.db`), `NEXT_PUBLIC_SITE_URL` (compose default `https://www.mercury-pharma.com`), `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `NEXT_PUBLIC_UMAMI_SRC`, `NEXT_PUBLIC_UMAMI_WEBSITE_ID`, `MEDIA_DIR`, `SEED_ASSETS_DIR` |
 | Schema | Migrations in `src/migrations` are applied when the server starts in production |
 | Backups | Copy the two volumes. SQLite is a single file. |
 
@@ -231,12 +233,13 @@ Nine partners are verified from their own websites. The owner states ten; the te
 ## 13. Open items (owner)
 
 - Name, website and logo of the tenth partner.
-- Phone, email and working hours: shown as a marked placeholder in development, hidden in production until supplied. Social links: hidden until supplied. Founding year: stored, not displayed yet.
-- Review of the drafted About, Mission and Vision copy.
+- Which days the working hours apply to. The owner supplied the phone, email and hours (8:30 am to 4:00 pm) on 2026-12-01, without the days.
+- Social links: hidden until supplied. Founding year: stored, not displayed yet.
+- Review of the remaining drafted copy. The owner supplied the slogan, the Home hero, the mission, the vision and the core values on 2026-12-01; the About page and the other Home chapters are still the draft, and still speak of Kuwait where the owner's wording speaks of the Gulf.
 - Confirmation that each partner permits use of its logo on this site.
 - SMTP account for inquiry emails.
 - A vector (SVG) version of the Mercury logo, so it stays sharp at any size. The site currently uses a cut-out of the supplied PNG.
-- FFmpeg is not installed on the development machine; HyperFrames needs it to render video.
+- The live deployment at `www.mercury-pharma.com` did not start its content system when checked on 2026-12-01 (see "If the site shows no partners" in the README); it needs its environment or volumes corrected on the server.
 
 ## 14. Build status
 
@@ -247,7 +250,7 @@ Nine partners are verified from their own websites. The owner states ten; the te
 | Phone, tablet and desktop layouts; reduced-motion fallback | Built |
 | Admin panel, content model, first-start seed, contact inquiries | Built |
 | Dockerfile and compose file | Built |
-| Higgsfield abstract imagery | Built: three backdrops for the inner pages, the social share image, and three short clips in the "What we do" chapter of Home |
-| HyperFrames hero loop and launch teaser | Not started: needs FFmpeg |
+| Higgsfield abstract imagery | Built: three backdrops for the inner pages, the social share image, and three short clips in the "What we do" chapter of Home. The clips are re-encoded for scrubbing (720p, a keyframe every 5 frames). |
+| HyperFrames hero loop and launch teaser | Not started |
 | Arabic content and right-to-left launch | Structure only |
 | Umami analytics service | Site-side hook built; the Umami service itself is deployed separately |

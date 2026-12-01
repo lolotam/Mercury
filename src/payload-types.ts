@@ -663,6 +663,10 @@ export interface MissionVisionPage {
       | {
           title?: string | null;
           body?: string | null;
+          /**
+           * Drawn beside the value. Leave empty to show its number instead.
+           */
+          icon?: ('shield' | 'cold-chain' | 'handshake' | 'heart') | null;
           id?: string | null;
         }[]
       | null;
@@ -862,6 +866,7 @@ export interface MissionVisionPageSelect<T extends boolean = true> {
           | {
               title?: T;
               body?: T;
+              icon?: T;
               id?: T;
             };
       };

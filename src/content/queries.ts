@@ -70,7 +70,6 @@ export const getPartners = cache(async (locale: LocaleCode): Promise<PartnerCont
     return result.docs.map((partner) => ({
       id: String(partner.id),
       name: partner.name,
-      website: partner.website,
       country: partner.country,
       city: partner.city ?? '',
       latitude: partner.latitude,

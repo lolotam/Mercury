@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
+import { CoreValues } from '@/components/mission-vision/CoreValues'
 import { StoryDriver } from '@/components/motion/StoryDriver'
 import { ArrowLink } from '@/components/ui/ArrowLink'
 import { Chapter } from '@/components/ui/Chapter'
@@ -36,7 +37,8 @@ function StatementChapter({ id, statement, side, backdrop }: StatementChapterPro
           <h2 id={`${id}-title`} className="eyebrow" data-reveal>
             {statement.title}
           </h2>
-          <p className="display-lg mt-5" data-reveal>
+          {/* A statement runs to a few sentences, so it is set a size below the page's headings. */}
+          <p className="display-md mt-5" data-reveal>
             {statement.body}
           </p>
         </div>
@@ -74,21 +76,19 @@ export default async function MissionVisionPage({ params }: PageParams) {
 
       <Chapter id="mv-values" mode="flow" labelledBy="mv-values-title" panelClassName="min-h-[80svh] items-center">
         <div className="shell">
-          <h2 id="mv-values-title" className="display-lg" data-reveal>
-            {content.values.title}
-          </h2>
-          <ul className="mt-8 grid gap-4 tab:grid-cols-2 desk:max-w-[52rem]">
-            {content.values.items.map((value, index) => (
-              <li key={index} className="card p-6" data-reveal>
-                <h3 className="display-md">{value.title}</h3>
-                <p className="mt-2 text-ink-soft">{value.body}</p>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-10" data-reveal>
-            <ArrowLink href={`/${locale}#contact`} variant="primary">
-              {home.hero.primaryCta}
-            </ArrowLink>
+          {/* Kept to one column of reading width; on desktops the capsule stands beside it. */}
+          <div className="max-w-[44rem]">
+            <h2 id="mv-values-title" className="display-lg" data-reveal>
+              {content.values.title}
+            </h2>
+            <div className="mt-8">
+              <CoreValues items={content.values.items} />
+            </div>
+            <div className="mt-10" data-reveal>
+              <ArrowLink href={`/${locale}#contact`} variant="primary">
+                {home.hero.primaryCta}
+              </ArrowLink>
+            </div>
           </div>
         </div>
       </Chapter>
