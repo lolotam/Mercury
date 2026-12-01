@@ -530,6 +530,7 @@
   /* Pinned: one row open at a time. Every open row is the same height, so the list is too. */
   html[data-motion='on'] .chapter--pin:not(.chapter--overflowing) .cap-accordion {
     --cap-open: 7.5rem;
+    --cap-head: 2.625rem;
 
     .cap-header__intro {
       display: none;
@@ -540,7 +541,7 @@
     }
 
     .cap-row__head {
-      height: 2.625rem;
+      height: var(--cap-head);
       min-height: 0;
     }
 
@@ -621,6 +622,11 @@
     /* Tablets and desktops: taller rows, and room in the open one for a wider clip. */
     html[data-motion='on'] .chapter--pin:not(.chapter--overflowing) .cap-accordion {
       --cap-open: 9.75rem;
+      --cap-head: 3.25rem;
+      --cap-icon: 2.25rem;
+      /* The clip is as tall as the whole open row, its title line included, and no wider
+         than leaves the longest title two lines beside it. */
+      --cap-frame-width: min(calc((var(--cap-head) + var(--cap-open) - 1.375rem) * 4 / 3), 42%);
 
       .cap-header__intro {
         display: block;
@@ -630,22 +636,49 @@
         margin-top: 1.75rem;
       }
 
+      /* Room at the end of the line for the icon, and in the open row for the clip. */
       .cap-row__head {
-        height: 3.25rem;
+        padding-inline-end: calc(var(--cap-icon) + 0.75rem);
+      }
+
+      .cap-row[data-active] .cap-row__head {
+        padding-inline-end: calc(var(--cap-frame-width) + 1.5rem);
       }
 
       .cap-row__title {
         font-size: clamp(1.05rem, 0.6vw + 0.95rem, 1.35rem);
       }
 
+      /* At the end of the title line; in the open row, a badge on the corner of the clip. */
       .cap-row__icon {
+        position: absolute;
+        z-index: 1;
+        top: calc((var(--cap-head) - var(--cap-icon)) / 2);
+        inset-inline-end: 0;
         display: block;
+        width: var(--cap-icon);
+        height: var(--cap-icon);
+        padding: 0.375rem;
+        border-radius: 50%;
+        pointer-events: none;
+        transition:
+          color 0.3s ease,
+          background-color 0.3s ease,
+          top 0.5s var(--ease-out-expo),
+          inset-inline-end 0.5s var(--ease-out-expo);
+      }
+
+      .cap-row[data-active] .cap-row__icon {
+        top: 1.125rem;
+        inset-inline-end: 0.625rem;
+        background-color: rgb(255 255 255 / 0.92);
+        box-shadow: 0 2px 10px rgb(14 42 56 / 0.18);
       }
 
       .cap-row__inner {
-        grid-template-columns: minmax(0, 1fr) 13rem;
-        column-gap: 2rem;
+        grid-template-columns: minmax(0, 1fr);
         padding-block: 0.25rem 1.25rem;
+        padding-inline-end: calc(var(--cap-frame-width) + 2rem);
       }
 
       .cap-row__text {
@@ -653,8 +686,14 @@
         line-height: 1.6;
       }
 
+      /* Hung on the row, not the body, so it reaches up beside the title. */
       .cap-frame {
-        aspect-ratio: 16 / 9;
+        position: absolute;
+        inset-block: 0.5rem 0.875rem;
+        inset-inline-end: 0;
+        width: var(--cap-frame-width);
+        aspect-ratio: auto;
+        pointer-events: none;
       }
     }
   }
@@ -664,7 +703,7 @@
        side, the rows on the other. Stacked, they would not fit so short a screen. */
     html[data-motion='on'] .chapter--pin:not(.chapter--overflowing) .cap-accordion {
       display: grid;
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
       column-gap: clamp(2rem, 5vw, 5rem);
       align-items: center;
 
@@ -691,9 +730,7 @@
 
   @media (width >= 48rem) and (height <= 46rem) {
     html[data-motion='on'] .chapter--pin:not(.chapter--overflowing) .cap-accordion {
-      .cap-row__head {
-        height: 2.875rem;
-      }
+      --cap-head: 2.875rem;
     }
   }
 
