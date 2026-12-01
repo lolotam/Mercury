@@ -27,7 +27,7 @@ export const en = {
     contact: 'Contact',
   },
   reach: {
-    destination: 'Kuwait',
+    destination: 'The Gulf',
     countriesHeading: 'Partner countries',
   },
   contact: {

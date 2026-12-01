@@ -8,8 +8,8 @@ A corporate website for **Mercury International Co. for Import of Medicines and 
 
 | | |
 |---|---|
-| Primary audience | International manufacturers looking for a distributor in Kuwait |
-| Secondary audience | Pharmacies, hospitals and clinics in Kuwait |
+| Primary audience | International manufacturers looking for a partner in the Gulf (the owner's positioning since 2026-12-01; the first draft said Kuwait) |
+| Secondary audience | Healthcare providers in the Gulf |
 | Primary action | "Become a partner / Contact us" |
 | Language | English at launch. Arabic and right-to-left layout are built into the structure and switched on later. |
 | Devices | Phone, tablet (iPad) and desktop are all first-class targets |
@@ -132,7 +132,7 @@ Home chapters:
 |---|---|---|---|
 | 1 | Hero | A drawn outline of the capsule (Anime.js line-drawing) hands over to the glass capsule; its liquid sloshes with scroll speed and the capsule leans toward the pointer | Headline, primary and secondary buttons |
 | 2 | About | Capsule moves aside and settles | Short introduction, link to `/about` |
-| 3 | Global reach (dark) | Dotted globe; routes from each partner country converge on Kuwait; capsule travels the route | Partner countries, leading to Kuwait |
+| 3 | Global reach (dark) | Dotted globe; routes from each partner country converge on Kuwait; capsule travels the route | Partner countries, leading to "The Gulf" |
 | 4 | Partners | Cap twists off; one light orb per partner flies out | mo.js burst, partner logo cards (pictures only; the owner chose on 2026-12-01 not to link to partner sites) |
 | 5 | Numbers | One particle per brand spirals out of the capsule into a halo | Partner, brand and country counters (Anime.js) |
 | 6 | Mission and Vision | The logo's orange-red-blue band becomes a flowing ribbon | Mission and vision teasers, link to `/mission-vision` |
@@ -233,9 +233,8 @@ Nine partners are verified from their own websites. The owner states ten; the te
 ## 13. Open items (owner)
 
 - Name, website and logo of the tenth partner.
-- Which days the working hours apply to. The owner supplied the phone, email and hours (8:30 am to 4:00 pm) on 2026-12-01, without the days.
 - Social links: hidden until supplied. Founding year: stored, not displayed yet.
-- Review of the remaining drafted copy. The owner supplied the slogan, the Home hero, the mission, the vision and the core values on 2026-12-01; the About page and the other Home chapters are still the draft, and still speak of Kuwait where the owner's wording speaks of the Gulf.
+- Review of the remaining drafted copy. The owner supplied the slogan, the Home hero, the mission, the vision and the core values on 2026-12-01; the About page and the other Home chapters are still a draft. On the owner's instruction that draft now speaks of the Gulf as the market, with Kuwait as the company's base.
 - Confirmation that each partner permits use of its logo on this site.
 - SMTP account for inquiry emails.
 - A vector (SVG) version of the Mercury logo, so it stays sharp at any size. The site currently uses a cut-out of the supplied PNG.

@@ -55,7 +55,7 @@ test.describe('Public site', () => {
       'href',
       'mailto:info@mercury-pharma.com',
     )
-    await expect(footer).toContainText('8:30 am to 4:00 pm')
+    await expect(footer).toContainText('Sunday to Thursday, 8:30 am to 4:00 pm')
   })
 
   test('with motion off, every core value is on the page without waiting for a scroll', async ({ page }) => {

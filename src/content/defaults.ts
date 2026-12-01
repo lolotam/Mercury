@@ -13,7 +13,8 @@ import type {
  * the owner's own wording, supplied on 2026-12-01; so are the company name,
  * address, contact details, and partner and brand counts. Everything else is
  * a neutral draft for the owner to review, and makes no medical, regulatory
- * or historical claim of its own.
+ * or historical claim of its own. On the owner's instruction the draft speaks
+ * of the Gulf as the market, with Kuwait as the company's base.
  */
 
 export const defaultSiteSettings: SiteSettingsContent = {
@@ -31,7 +32,7 @@ export const defaultSiteSettings: SiteSettingsContent = {
   contact: {
     phone: '+965 5666 6812',
     email: 'info@mercury-pharma.com',
-    hours: '8:30 am to 4:00 pm',
+    hours: 'Sunday to Thursday, 8:30 am to 4:00 pm',
   },
   socials: {
     linkedin: '',
@@ -56,14 +57,14 @@ export const defaultHomeContent: HomeContent = {
   },
   about: {
     label: 'About Mercury',
-    title: 'The link between manufacturers and Kuwait’s healthcare providers.',
-    body: 'We work with international manufacturers as their partner in Kuwait: importing their products, and supplying them to the pharmacies, hospitals and clinics that rely on them.',
+    title: 'The link between global manufacturers and the Gulf’s healthcare providers.',
+    body: 'From our base in Kuwait, we work with international manufacturers as their partner across the Gulf: bringing in their products, and supplying them to the healthcare providers that rely on them.',
     cta: 'More about us',
   },
   reach: {
     label: 'Global reach',
-    title: 'Every route leads to Kuwait.',
-    body: 'Our partners are based across several countries. Their products travel one way: to Kuwait.',
+    title: 'Every route leads to the Gulf.',
+    body: 'Our partners are based across several countries. Their products travel one way: to the Gulf.',
   },
   partners: {
     label: 'Our partners',
@@ -84,17 +85,17 @@ export const defaultHomeContent: HomeContent = {
   },
   contact: {
     label: 'Contact',
-    title: 'Let’s talk about Kuwait.',
-    body: 'Manufacturers looking for a partner in Kuwait, and healthcare providers looking for our products, are both welcome. Tell us what you need and we will reply.',
+    title: 'Let’s talk about the Gulf.',
+    body: 'Manufacturers looking for a partner in the Gulf, and healthcare providers looking for our products, are both welcome. Tell us what you need and we will reply.',
   },
 }
 
 export const defaultAboutContent: AboutContent = {
   hero: {
     label: 'About us',
-    title: 'A Kuwaiti importer of medicines and medical supplies.',
+    title: 'Based in Kuwait, working across the Gulf.',
     intro:
-      'Mercury International Co. connects international manufacturers with healthcare providers in Kuwait.',
+      'Mercury International Co. connects international manufacturers with healthcare providers across the Gulf.',
   },
   story: {
     title: 'Who we are',
@@ -103,10 +104,10 @@ export const defaultAboutContent: AboutContent = {
         text: 'Mercury International Co. for Import of Medicines and Medical Supplies W.L.L is based in Hawally, Kuwait.',
       },
       {
-        text: 'We import medicines and medical supplies from manufacturers abroad and supply them to pharmacies, hospitals and clinics in Kuwait.',
+        text: 'We partner with pharmaceutical manufacturers abroad and bring their medicines and medical supplies to healthcare providers across the six markets of the Gulf Cooperation Council.',
       },
       {
-        text: 'For the manufacturers we work with, we are the local partner: the people on the ground who know the market and look after their brands here.',
+        text: 'For the manufacturers we work with, we are the regional partner: the people on the ground who know these markets and look after their brands here.',
       },
     ],
   },
@@ -115,15 +116,15 @@ export const defaultAboutContent: AboutContent = {
     items: [
       {
         title: 'Import',
-        body: 'We bring medicines and medical supplies into Kuwait from our international partners.',
+        body: 'We bring medicines and medical supplies from our international partners into the Gulf.',
       },
       {
         title: 'Distribution',
-        body: 'We supply pharmacies, hospitals and clinics in Kuwait with the brands we carry.',
+        body: 'We supply healthcare providers across the Gulf with the brands we carry.',
       },
       {
         title: 'Partnership',
-        body: 'We act as the local partner in Kuwait for the manufacturers we represent.',
+        body: 'We act as the regional partner in the Gulf for the manufacturers we represent.',
       },
     ],
   },
@@ -132,7 +133,7 @@ export const defaultAboutContent: AboutContent = {
     body: 'Our office is in Hawally, Kuwait.',
   },
   cta: {
-    title: 'Looking for a partner in Kuwait?',
+    title: 'Looking for a partner in the Gulf?',
     body: 'Tell us about your company and your products.',
     button: 'Contact us',
   },
