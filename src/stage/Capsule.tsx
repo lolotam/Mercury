@@ -4,6 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 
+import { wrapAngle } from './capsule-hit'
 import type { GlassMode } from './quality'
 import { BRAND, type LivePose, type StageAnchors } from './scene-shared'
 import { stage } from './stage-store'
@@ -237,6 +238,15 @@ export function Capsule({ live, anchors, glass, intro }: CapsuleProps) {
     [geometry, liquidMaterial, rimMaterial],
   )
 
+  // A capsule that is no longer drawn (the scene is rebuilt when the quality tier changes)
+  // must not leave a place on screen that still catches the pointer.
+  useEffect(
+    () => () => {
+      stage.capsuleOnScreen.grabbable = false
+    },
+    [],
+  )
+
   // The imprint appears once its artwork has loaded; the capsule does not wait for it.
   const [imprint, setImprint] = useState<THREE.Texture | null>(null)
   useEffect(() => {
@@ -316,7 +326,9 @@ export function Capsule({ live, anchors, glass, intro }: CapsuleProps) {
     const state = slosh.current
     const disturbance =
       Math.abs(group.rotation.z - state.lastRoll) * 1.4 +
-      Math.abs(group.rotation.x - state.lastTilt) * 0.8 +
+      // Wrapped: when a held capsule is let go its turns are folded back to under one, a
+      // jump of a full circle on paper that is no movement at all on screen.
+      Math.abs(wrapAngle(group.rotation.x - state.lastTilt)) * 0.8 +
       (Math.abs(group.position.x - state.lastX) / Math.max(viewport.width, 0.001)) * 2.2 +
       Math.abs(stage.scrollVelocity) * 0.0009
     state.strength = Math.min(state.strength * Math.exp(-delta * 2.4) + disturbance, 0.55)
@@ -344,12 +356,14 @@ export function Capsule({ live, anchors, glass, intro }: CapsuleProps) {
     const onScreen = stage.capsuleOnScreen
     onScreen.x = (group.position.x / viewport.width + 0.5) * size.width
     onScreen.y = (0.5 - group.position.y / viewport.height) * size.height
-    onScreen.length = (length / viewport.height) * size.height
-    onScreen.width = onScreen.length * ((CAP_RADIUS * 2) / CAPSULE_LENGTH)
+    const fullLength = (length / viewport.height) * size.height
+    onScreen.width = fullLength * ((CAP_RADIUS * 2) / CAPSULE_LENGTH)
+    // Tipped towards the viewer the capsule looks shorter; seen end-on it is a circle.
+    onScreen.length = onScreen.width + (fullLength - onScreen.width) * Math.abs(Math.cos(group.rotation.x))
     onScreen.roll = group.rotation.z
     onScreen.grabbable =
       presence > 0.8 &&
-      onScreen.length >= MIN_GRAB_LENGTH_PX &&
+      fullLength >= MIN_GRAB_LENGTH_PX &&
       pose.open < 0.02 &&
       pose.globe < 0.1 &&
       Math.abs(pose.roll) < 1.2

@@ -26,6 +26,9 @@ export function Header({ locale, labels }: HeaderProps) {
   // The menu belongs to phone and tablet widths; widening the window to desktop closes it,
   // or it would keep the page from scrolling with its own button hidden.
   const menuOpen = menuOpenedOn === pathname && layout !== 'desktop'
+  // Closed that way, it stays closed: without forgetting it here, narrowing the window
+  // again (or coming back to the page) would open the menu by itself.
+  if (menuOpenedOn !== null && !menuOpen) setMenuOpenedOn(null)
   const setMenuOpen = (open: boolean) => setMenuOpenedOn(open ? pathname : null)
   const { home, pages: links, contact } = getNavLinks(locale, labels)
 

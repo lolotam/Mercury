@@ -64,11 +64,15 @@ describe('CMS with a fresh database', () => {
   const idle = { status: 'idle' as const, invalidFields: [], values: {} }
   const countInquiries = async () => (await payload.count({ collection: 'inquiries' })).totalDocs
 
-  /** Inquiries the form has accepted in this file. The site-wide limit counts the same ones. */
-  let accepted = 0
+  /**
+   * How much of the site-wide limit this file has used. The limiters live for as long as the
+   * module does, so every test that sends a real inquiry goes through `submit` to keep count.
+   */
+  let siteLimitUsed = 0
   const submit = async (fields: Record<string, string>) => {
     const result = await submitInquiry(idle, inquiryForm(fields))
-    if (result.status === 'success') accepted += 1
+    // An inquiry that got past both limits used one place, whether or not storing it then worked.
+    if (result.status === 'success' || result.status === 'error') siteLimitUsed += 1
     return result
   }
 
@@ -201,18 +205,21 @@ describe('CMS with a fresh database', () => {
       expect(stored.docs[0]).toMatchObject({ status: 'new', type: 'partnership', name: validForm.name })
     })
 
-    it('stores nothing when the hidden bot field is filled, while answering as if it worked', async () => {
+    it('neither stores nor counts a bot post, while answering as if it worked', async () => {
       asVisitor('203.0.113.11')
       const before = await countInquiries()
+      // Not through `submit`: these use none of the site-wide limit.
+      const fromBot = () =>
+        submitInquiry(idle, inquiryForm({ ...validForm, [honeypotFieldName]: 'filled by a bot' }))
 
-      // Not through `submit`: a bot's submission is answered politely but never counted or stored.
-      const result = await submitInquiry(
-        idle,
-        inquiryForm({ ...validForm, [honeypotFieldName]: 'filled by a bot' }),
-      )
+      // One more than a visitor is allowed, all from the same address.
+      for (let attempt = 0; attempt <= VISITOR_LIMIT; attempt += 1) {
+        expect((await fromBot()).status).toBe('success')
+      }
+      const fromAPersonAtThatAddress = await submit(validForm)
 
-      expect(result.status).toBe('success')
-      expect(await countInquiries()).toBe(before)
+      expect(fromAPersonAtThatAddress.status).toBe('success')
+      expect(await countInquiries()).toBe(before + 1)
     })
 
     it('refuses an invalid inquiry, names the bad field and hands back what was typed', async () => {
@@ -287,7 +294,7 @@ describe('CMS with a fresh database', () => {
         return submit(validForm)
       }
 
-      while (accepted < SITE_LIMIT) {
+      while (siteLimitUsed < SITE_LIMIT) {
         expect((await fromNewVisitor()).status).toBe('success')
       }
       const before = await countInquiries()

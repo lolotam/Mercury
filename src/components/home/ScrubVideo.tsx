@@ -36,7 +36,10 @@ function scrollProgress(video: HTMLVideoElement, index: number, count: number): 
     chapter?.classList.contains('chapter--pin') && !chapter.classList.contains('chapter--overflowing')
   if (chapter && pinned) {
     const box = chapter.getBoundingClientRect()
-    const scene = Math.max(box.height - viewportHeight, 1)
+    // The scene lasts while the panel is stuck: the chapter's height less the panel's. The
+    // panel is not always as tall as the window (phone browser bars slide in and out).
+    const panelHeight = chapter.querySelector<HTMLElement>(':scope > .chapter__panel')?.offsetHeight
+    const scene = Math.max(box.height - (panelHeight ?? viewportHeight), 1)
     return clamp01(clamp01(-box.top / scene) * count - index)
   }
 
@@ -57,21 +60,26 @@ export function ScrubVideo({ src, label, index, count }: ScrubVideoProps) {
   const bar = useRef<HTMLDivElement>(null)
   const { tier } = useMotion()
   const motionEnabled = tier !== null && tier !== 'static'
+  // With motion off for good, the clip is an ordinary video the visitor plays by hand.
+  const showControls = tier === 'static'
 
+  // Depends on motion being on or off, not on the tier itself: a step down in 3D quality
+  // half-way through a clip must not restart its scrubbing or blank its progress bar.
   useEffect(() => {
     const element = video.current
+    const progressBar = bar.current
     if (!element) return
 
     if (!motionEnabled) {
-      element.controls = tier === 'static'
+      element.controls = showControls
       return
     }
     element.controls = false
 
     // Scrubbing needs the whole clip; start fetching it a screen before it is needed.
     const preloader = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
         element.preload = 'auto'
         preloader.disconnect()
       },
@@ -79,19 +87,23 @@ export function ScrubVideo({ src, label, index, count }: ScrubVideoProps) {
     )
     preloader.observe(element)
 
-    // Measuring the page every frame is only worth it while the clip can be seen.
+    // Measuring the page every frame is only worth it while the clip can be seen. Several
+    // changes can arrive together; the last one is how things stand now.
     let onScreen = false
-    const watcher = new IntersectionObserver(([entry]) => {
-      onScreen = Boolean(entry?.isIntersecting)
+    const watcher = new IntersectionObserver((entries) => {
+      onScreen = Boolean(entries.at(-1)?.isIntersecting)
     })
     watcher.observe(element)
 
     const scrub = () => {
-      if (!onScreen) return
-      const progress = scrollProgress(element, index, count)
-      if (bar.current) bar.current.style.transform = `scaleX(${progress.toFixed(3)})`
+      // Nothing to play, nothing to show progress of: the clip is off screen, still loading or failed.
+      if (!onScreen || !Number.isFinite(element.duration)) return
 
-      if (!Number.isFinite(element.duration)) return
+      const progress = scrollProgress(element, index, count)
+      // The `scale` property, not `transform`: the bar's resting width of zero is set with
+      // `scale` by its class, and a transform would be multiplied by that zero.
+      if (progressBar) progressBar.style.scale = `${progress.toFixed(3)} 1`
+
       const target = progress * Math.max(element.duration - END_MARGIN_SECONDS, 0)
       // One seek at a time: asking again before the last one lands only makes the picture stutter.
       if (element.seeking || Math.abs(element.currentTime - target) < FRAME_SECONDS) return
@@ -103,8 +115,9 @@ export function ScrubVideo({ src, label, index, count }: ScrubVideoProps) {
       gsap.ticker.remove(scrub)
       preloader.disconnect()
       watcher.disconnect()
+      if (progressBar) progressBar.style.scale = ''
     }
-  }, [motionEnabled, tier, index, count])
+  }, [motionEnabled, showControls, index, count])
 
   return (
     <div className="relative">

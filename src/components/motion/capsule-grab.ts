@@ -7,9 +7,14 @@ const RADIANS_PER_PIXEL = 0.01
 const MAX_RELEASE_SPEED = 12
 /** A pointer that has been still this long before letting go gives no throw. */
 const STILL_BEFORE_RELEASE_MS = 80
+/** Share of each new movement in the throw speed; the rest is carried over, so one odd event cannot decide it. */
+const SPEED_BLEND = 0.6
 
-/** Things the pointer must keep operating normally even where the capsule shows behind them. */
-const INTERACTIVE = 'a, button, input, textarea, select, label, video, summary'
+/**
+ * Things the pointer must keep operating normally even where the capsule shows behind
+ * them. The header is here because it is opaque: the capsule under it cannot be seen.
+ */
+const INTERACTIVE = 'a, button, input, textarea, select, label, video, summary, header'
 
 const HOVER_CLASS = 'capsule-hover'
 const GRABBING_CLASS = 'capsule-grabbing'
@@ -19,10 +24,10 @@ const clampSpeed = (speed: number) => Math.min(Math.max(speed, -MAX_RELEASE_SPEE
 /**
  * Lets the visitor take hold of the 3D capsule and turn it.
  *
- * With a mouse or pen the pointer becomes a hand over the capsule; dragging
- * sideways spins the capsule around its long axis and dragging up or down
- * tumbles it end over end. A finger only spins it, sideways, so that swiping
- * up and down still scrolls the page. On letting go the capsule glides on and
+ * With a mouse the pointer becomes a hand over the capsule; dragging sideways
+ * spins the capsule around its long axis and dragging up or down tumbles it
+ * end over end. A finger or a pen only spins it, sideways, so that swiping up
+ * and down still scrolls the page. On letting go the capsule glides on and
  * then swings back to its place (that part is in Capsule.tsx).
  *
  * The capsule is drawn on a canvas behind the page, so nothing here listens
@@ -42,49 +47,9 @@ export function enableCapsuleGrab(): () => void {
     !(event.target instanceof Element && event.target.closest(INTERACTIVE)) &&
     isOverCapsule(event.clientX, event.clientY, stage.capsuleOnScreen)
 
-  const onPointerMove = (event: PointerEvent) => {
-    if (heldBy === null) {
-      if (event.pointerType !== 'touch') root.classList.toggle(HOVER_CLASS, canGrab(event))
-      return
-    }
-    if (event.pointerId !== heldBy) return
-
-    const now = performance.now()
-    const seconds = Math.max((now - lastMoveAt) / 1000, 0.001)
-    const spin = (event.clientX - lastX) * RADIANS_PER_PIXEL
-    const tilt = sidewaysOnly ? 0 : (event.clientY - lastY) * RADIANS_PER_PIXEL
-
-    grab.spin += spin
-    grab.tilt += tilt
-    grab.spinSpeed = clampSpeed(spin / seconds)
-    grab.tiltSpeed = clampSpeed(tilt / seconds)
-
-    lastX = event.clientX
-    lastY = event.clientY
-    lastMoveAt = now
-  }
-
-  const onPointerDown = (event: PointerEvent) => {
-    if (heldBy !== null || !event.isPrimary || event.button !== 0 || !canGrab(event)) return
-
-    heldBy = event.pointerId
-    sidewaysOnly = event.pointerType === 'touch'
-    lastX = event.clientX
-    lastY = event.clientY
-    lastMoveAt = performance.now()
-
-    grab.dragging = true
-    grab.spinSpeed = 0
-    grab.tiltSpeed = 0
-    root.classList.add(GRABBING_CLASS)
-
-    // Stops the drag from selecting the text behind the capsule. A finger is left
-    // alone: the browser must stay free to turn an up-or-down swipe into a scroll.
-    if (event.pointerType !== 'touch') event.preventDefault()
-  }
-
-  const onRelease = (event: PointerEvent) => {
-    if (event.pointerId !== heldBy) return
+  /** Lets go of the capsule. Safe to call when nothing is held. */
+  const release = () => {
+    if (heldBy === null) return
     heldBy = null
     grab.dragging = false
     root.classList.remove(GRABBING_CLASS)
@@ -98,16 +63,77 @@ export function enableCapsuleGrab(): () => void {
     grab.tilt = wrapAngle(grab.tilt)
   }
 
+  const onPointerMove = (event: PointerEvent) => {
+    if (heldBy === null) {
+      if (event.pointerType !== 'touch') root.classList.toggle(HOVER_CLASS, canGrab(event))
+      return
+    }
+    if (event.pointerId !== heldBy) return
+
+    // The button came up where this page could not hear it (another window, a context
+    // menu), or the capsule has changed under the hand (the page scrolled on): let go,
+    // rather than keep turning a capsule nobody is holding.
+    const buttonIsUp = event.pointerType !== 'touch' && (event.buttons & 1) === 0
+    if (buttonIsUp || !stage.capsuleOnScreen.grabbable) {
+      release()
+      return
+    }
+
+    const seconds = Math.max((event.timeStamp - lastMoveAt) / 1000, 0.001)
+    const spin = (event.clientX - lastX) * RADIANS_PER_PIXEL
+    const tilt = sidewaysOnly ? 0 : (event.clientY - lastY) * RADIANS_PER_PIXEL
+
+    grab.spin += spin
+    grab.tilt += tilt
+    grab.spinSpeed = clampSpeed(SPEED_BLEND * (spin / seconds) + (1 - SPEED_BLEND) * grab.spinSpeed)
+    grab.tiltSpeed = clampSpeed(SPEED_BLEND * (tilt / seconds) + (1 - SPEED_BLEND) * grab.tiltSpeed)
+
+    lastX = event.clientX
+    lastY = event.clientY
+    lastMoveAt = event.timeStamp
+  }
+
+  const onPointerDown = (event: PointerEvent) => {
+    if (!event.isPrimary) return
+    // A new press while the capsule still counts as held means the last release never arrived.
+    release()
+    if (event.button !== 0 || !canGrab(event)) return
+
+    heldBy = event.pointerId
+    // Up-and-down movement of a finger or pen belongs to the browser, which scrolls with it.
+    sidewaysOnly = event.pointerType !== 'mouse'
+    lastX = event.clientX
+    lastY = event.clientY
+    lastMoveAt = event.timeStamp
+
+    grab.dragging = true
+    grab.spinSpeed = 0
+    grab.tiltSpeed = 0
+    root.classList.add(GRABBING_CLASS)
+
+    // Stops the drag from selecting the text behind the capsule. A finger is left
+    // alone: the browser must stay free to turn an up-or-down swipe into a scroll.
+    if (event.pointerType !== 'touch') event.preventDefault()
+  }
+
+  const onPointerEnd = (event: PointerEvent) => {
+    if (event.pointerId === heldBy) release()
+  }
+
   window.addEventListener('pointermove', onPointerMove, { passive: true })
   window.addEventListener('pointerdown', onPointerDown)
-  window.addEventListener('pointerup', onRelease)
-  window.addEventListener('pointercancel', onRelease)
+  window.addEventListener('pointerup', onPointerEnd)
+  window.addEventListener('pointercancel', onPointerEnd)
+  // Leaving the window mid-hold can swallow the release for good.
+  window.addEventListener('blur', release)
 
   return () => {
     window.removeEventListener('pointermove', onPointerMove)
     window.removeEventListener('pointerdown', onPointerDown)
-    window.removeEventListener('pointerup', onRelease)
-    window.removeEventListener('pointercancel', onRelease)
+    window.removeEventListener('pointerup', onPointerEnd)
+    window.removeEventListener('pointercancel', onPointerEnd)
+    window.removeEventListener('blur', release)
+    heldBy = null
     root.classList.remove(HOVER_CLASS, GRABBING_CLASS)
     grab.dragging = false
     grab.spin = 0

@@ -84,6 +84,29 @@ test.describe('Public site', () => {
     await expect(page.locator('#site-menu')).toHaveCount(0)
   })
 
+  test('a phone menu left open closes when the window widens, and stays closed when it narrows again', async ({
+    page,
+  }) => {
+    // Two frames on, the page has reacted to its new size.
+    const pageHasSettled = () =>
+      page.evaluate(
+        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+      )
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('http://localhost:3000/en')
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    await expect(page.locator('#site-menu')).toBeVisible()
+
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await pageHasSettled()
+    await expect(page.locator('#site-menu')).toHaveCount(0)
+
+    await page.setViewportSize({ width: 390, height: 844 })
+    await pageHasSettled()
+    await expect(page.locator('#site-menu')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible()
+  })
+
   for (const locale of ['xx', 'ar']) {
     // 'ar' is defined but not enabled yet, so it must not be reachable either.
     test(`/${locale} is not found`, async ({ page }) => {

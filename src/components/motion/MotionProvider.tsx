@@ -61,6 +61,20 @@ function isWebglAvailable(): boolean {
   }
 }
 
+/** The default text size of browsers, which the layout ranges in src/stage/quality.ts assume. */
+const DEFAULT_TEXT_SIZE_PX = 16
+
+/**
+ * The window's width as the stylesheet's breakpoints measure it. They are written in rem, so
+ * for a visitor whose browser uses a larger default text size every layout starts at a wider
+ * window. The story must change layout at the same widths as the page, or the two disagree
+ * (a menu button on show while the script believes the desktop navigation is).
+ */
+function getLayoutWidth(): number {
+  const textSize = parseFloat(getComputedStyle(document.documentElement).fontSize) || DEFAULT_TEXT_SIZE_PX
+  return (window.innerWidth * DEFAULT_TEXT_SIZE_PX) / textSize
+}
+
 // The device does not change during a visit, so it is inspected once and remembered.
 let detectedTier: QualityTier | undefined
 
@@ -74,7 +88,7 @@ function getDetectedTier(): QualityTier {
     }
     const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory
     detectedTier = chooseQualityTier({
-      viewportWidth: window.innerWidth,
+      viewportWidth: getLayoutWidth(),
       coarsePointer: window.matchMedia('(pointer: coarse)').matches,
       cpuCores: navigator.hardwareConcurrency || undefined,
       memoryGb: deviceMemory,
@@ -92,7 +106,7 @@ function subscribeToResize(onChange: () => void): () => void {
   return () => window.removeEventListener('resize', onChange)
 }
 
-const getLayout = () => layoutRangeFor(window.innerWidth)
+const getLayout = () => layoutRangeFor(getLayoutWidth())
 const getServerLayout = (): LayoutRange => 'desktop'
 const getServerTier = () => null
 
