@@ -22,7 +22,7 @@ Out of scope for version 1: customer login, ordering, product catalog, product m
 |---|---|
 | Brand name on site | "Mercury International Co."; full legal name in the footer; "Mercury Pharma" is the domain only |
 | Pages | Home (long scroll story, includes Partners and Contact), `/about`, `/mission-vision` |
-| Signature concept | "The Capsule": the capsule from the logo, as a 3D glass object, accompanies the visitor through the whole scroll. It is slimmer and longer than the logo's capsule, carries the company wordmark as a white imprint on its cap, and sways gently while the page is still. Wherever it is large, the visitor can take hold of it and turn it: with a mouse in every direction, with a finger sideways only (so swiping up and down still scrolls); on release it glides on and swings back to its place. |
+| Signature concept | "The Capsule": the capsule from the logo, as a 3D glass object, accompanies the visitor through the whole scroll. It is slimmer and longer than the logo's capsule, carries the company wordmark as a white imprint on its cap, and sways gently while the page is still. Wherever it is large, the visitor can take hold of it and turn it: with a mouse in every direction, with a finger or a pen sideways only (so swiping up and down still scrolls); on release it glides on and swings back to its place. |
 | Scroll model | Smooth continuous scroll; chapters pin while their scene plays; gentle snap to chapter starts (pointer devices only); side-dot navigation on tablet and desktop |
 | Theme | Light, with one dark chapter for the globe |
 | Reference site | `ultra.com.sa` is inspiration for motion and structure only. Colours, type and assets are Mercury's own. |

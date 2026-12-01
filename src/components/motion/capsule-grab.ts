@@ -47,14 +47,18 @@ export function enableCapsuleGrab(): () => void {
     !(event.target instanceof Element && event.target.closest(INTERACTIVE)) &&
     isOverCapsule(event.clientX, event.clientY, stage.capsuleOnScreen)
 
-  /** Lets go of the capsule. Safe to call when nothing is held. */
-  const release = () => {
+  /**
+   * Lets go of the capsule. `at` is when that happened, on the clock pointer events are
+   * stamped with: how long the pointer had been still decides whether the capsule is thrown,
+   * and a late-running frame must not count as stillness. Safe to call when nothing is held.
+   */
+  const release = (at: number) => {
     if (heldBy === null) return
     heldBy = null
     grab.dragging = false
     root.classList.remove(GRABBING_CLASS)
 
-    if (performance.now() - lastMoveAt > STILL_BEFORE_RELEASE_MS) {
+    if (at - lastMoveAt > STILL_BEFORE_RELEASE_MS) {
       grab.spinSpeed = 0
       grab.tiltSpeed = 0
     }
@@ -75,7 +79,7 @@ export function enableCapsuleGrab(): () => void {
     // rather than keep turning a capsule nobody is holding.
     const buttonIsUp = event.pointerType !== 'touch' && (event.buttons & 1) === 0
     if (buttonIsUp || !stage.capsuleOnScreen.grabbable) {
-      release()
+      release(event.timeStamp)
       return
     }
 
@@ -96,7 +100,7 @@ export function enableCapsuleGrab(): () => void {
   const onPointerDown = (event: PointerEvent) => {
     if (!event.isPrimary) return
     // A new press while the capsule still counts as held means the last release never arrived.
-    release()
+    release(event.timeStamp)
     if (event.button !== 0 || !canGrab(event)) return
 
     heldBy = event.pointerId
@@ -117,22 +121,24 @@ export function enableCapsuleGrab(): () => void {
   }
 
   const onPointerEnd = (event: PointerEvent) => {
-    if (event.pointerId === heldBy) release()
+    if (event.pointerId === heldBy) release(event.timeStamp)
   }
+
+  // Leaving the window mid-hold can swallow the release for good.
+  const onWindowBlur = () => release(performance.now())
 
   window.addEventListener('pointermove', onPointerMove, { passive: true })
   window.addEventListener('pointerdown', onPointerDown)
   window.addEventListener('pointerup', onPointerEnd)
   window.addEventListener('pointercancel', onPointerEnd)
-  // Leaving the window mid-hold can swallow the release for good.
-  window.addEventListener('blur', release)
+  window.addEventListener('blur', onWindowBlur)
 
   return () => {
     window.removeEventListener('pointermove', onPointerMove)
     window.removeEventListener('pointerdown', onPointerDown)
     window.removeEventListener('pointerup', onPointerEnd)
     window.removeEventListener('pointercancel', onPointerEnd)
-    window.removeEventListener('blur', release)
+    window.removeEventListener('blur', onWindowBlur)
     heldBy = null
     root.classList.remove(HOVER_CLASS, GRABBING_CLASS)
     grab.dragging = false
