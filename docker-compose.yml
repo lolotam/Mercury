@@ -1,0 +1,39 @@
+# Production stack for the Mercury International Co. website.
+#
+#   1. Copy .env.example to .env and set PAYLOAD_SECRET (openssl rand -hex 32).
+#   2. docker compose up -d --build
+#   3. Open /admin and create the first administrator account.
+#
+# On Dokploy: create a Compose (or Dockerfile) application from this repository,
+# set the same environment variables there, and attach the domain to port 3000.
+
+services:
+  web:
+    build: .
+    image: mercury-website
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    environment:
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?Set PAYLOAD_SECRET to a long random string}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://www.mercury-pharma.com}
+      # Optional: SMTP for inquiry notification emails.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-no-reply@mercury-pharma.com}
+      # Optional: "true" shows "To be added" markers for missing contact details.
+      NEXT_PUBLIC_SHOW_PLACEHOLDERS: ${NEXT_PUBLIC_SHOW_PLACEHOLDERS:-}
+      # Optional: cookie-free analytics (Umami).
+      NEXT_PUBLIC_UMAMI_SRC: ${NEXT_PUBLIC_UMAMI_SRC:-}
+      NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${NEXT_PUBLIC_UMAMI_WEBSITE_ID:-}
+    volumes:
+      # The SQLite database file. Back this volume up.
+      - mercury-data:/app/data
+      # Images uploaded through the admin panel. Back this volume up.
+      - mercury-media:/app/media
+
+volumes:
+  mercury-data:
+  mercury-media:

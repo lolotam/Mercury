@@ -1,0 +1,649 @@
+@import 'tailwindcss';
+
+/* Brand tokens. Steel, ember and crimson are sampled from the supplied logo;
+   the darker steels and the ink are derived from it so text meets WCAG AA. */
+@theme {
+  --color-paper: #fbfdfe;
+  --color-mist: #eef5f8;
+  --color-line: #d5e3ea;
+  --color-ink: #0e2a38;
+  --color-ink-soft: #3f5b69;
+
+  --color-steel: #5a92ad;
+  --color-steel-deep: #2f6b88;
+  --color-steel-dark: #1f4f66;
+  --color-ember: #ef924a;
+  --color-crimson: #bd2031;
+
+  --color-night: #071b25;
+  --color-night-soft: #0d2a38;
+  --color-frost: #eaf4f9;
+  --color-frost-soft: #a9c4d2;
+
+  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+
+  /* Layout ranges the story is choreographed for; they match src/stage/quality.ts. */
+  --breakpoint-tab: 48rem;
+  --breakpoint-desk: 75rem;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  :root {
+    /* 0 on light chapters, 1 on the dark globe chapter; written by the scroll timeline. */
+    --stage-dark: 0;
+    --header-height: 4.5rem;
+    --brand-gradient: linear-gradient(90deg, var(--color-ember), var(--color-crimson) 50%, var(--color-steel));
+  }
+
+  html {
+    /* Up-and-down swipes scroll and pinches zoom as usual; sideways swipes are left to the
+       page, which uses them to spin the capsule. */
+    touch-action: pan-y pinch-zoom;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100svh;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    background-color: color-mix(
+      in oklab,
+      var(--color-paper),
+      var(--color-night) calc(var(--stage-dark) * 100%)
+    );
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-steel-deep);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  [data-tone='dark'] :focus-visible {
+    outline-color: var(--color-ember);
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--color-steel) 35%, transparent);
+  }
+}
+
+@layer components {
+  /* ---------- Page layers: backdrop, 3D stage, content ---------- */
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: calc(1 - var(--stage-dark));
+    background:
+      radial-gradient(60rem 40rem at 85% 10%, color-mix(in oklab, var(--color-steel) 16%, transparent), transparent 70%),
+      radial-gradient(48rem 36rem at 5% 95%, color-mix(in oklab, var(--color-ember) 12%, transparent), transparent 70%);
+  }
+
+  .stage {
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    /* Largest viewport height: stays put while phone browser bars slide. */
+    height: 100lvh;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .page-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (width >= 48rem) {
+    .shell {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  /* ---------- Chapters ---------- */
+
+  .chapter {
+    position: relative;
+  }
+
+  .chapter__panel {
+    display: flex;
+    min-height: 100svh;
+    padding-block: calc(var(--header-height) + 1.5rem) 2.5rem;
+  }
+
+  /* A pinned chapter is taller than the screen; its panel sticks while the scene plays. */
+  .chapter--pin {
+    height: calc(var(--chapter-span, 1.6) * 100svh);
+  }
+
+  .chapter--pin > .chapter__panel {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 0;
+    overflow: clip;
+  }
+
+  [data-tone='dark'] {
+    color: var(--color-frost);
+  }
+
+  /* Abstract artwork behind a chapter's text, generated for this site (see README).
+     It is mostly white, so at half strength it reads as a tint of the page. */
+  .art-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-size: cover;
+    background-position: center;
+    opacity: 0.5;
+    mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+  }
+
+  .art-backdrop--glass {
+    background-image: url('/art/glass.webp');
+  }
+
+  .art-backdrop--ribbon {
+    background-image: url('/art/ribbon.webp');
+  }
+
+  .art-backdrop--ripples {
+    background-image: url('/art/ripples.webp');
+  }
+
+  /* On desktops the 3D capsule is the visual, so the artwork steps aside. */
+  @media (width >= 75rem) {
+    html[data-motion='on'] .art-backdrop {
+      display: none;
+    }
+  }
+
+  /* ---------- Typography ---------- */
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-steel-deep);
+  }
+
+  .eyebrow::before {
+    content: '';
+    width: 1.75rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--brand-gradient);
+  }
+
+  [data-tone='dark'] .eyebrow {
+    color: var(--color-ember);
+  }
+
+  .display-xl {
+    font-size: clamp(2.3rem, 5vw + 0.7rem, 5rem);
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+  }
+
+  .display-lg {
+    font-size: clamp(1.85rem, 3.2vw + 0.7rem, 3.4rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+
+  .display-md {
+    font-size: clamp(1.3rem, 1.2vw + 1rem, 1.85rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+
+  .lead {
+    font-size: clamp(1rem, 0.5vw + 0.9rem, 1.2rem);
+    line-height: 1.6;
+    color: var(--color-ink-soft);
+  }
+
+  [data-tone='dark'] .lead {
+    color: var(--color-frost-soft);
+  }
+
+  .gradient-text {
+    background: var(--brand-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* ---------- Buttons ---------- */
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.875rem;
+    padding: 0.7rem 1.5rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      transform 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  /* Two buttons must fit side by side on a phone. */
+  @media (width < 48rem) {
+    .button {
+      padding-inline: 1.05rem;
+      font-size: 0.875rem;
+    }
+  }
+
+  .button:active {
+    transform: scale(0.97);
+  }
+
+  .button[disabled],
+  .button[aria-disabled='true'] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .button--primary {
+    background-color: var(--color-steel-deep);
+    color: #fff;
+    box-shadow: 0 8px 24px -10px color-mix(in oklab, var(--color-steel-deep) 70%, transparent);
+  }
+
+  .button--primary:hover {
+    background-color: var(--color-steel-dark);
+  }
+
+  .button--ghost {
+    border: 1.5px solid var(--color-line);
+    background-color: color-mix(in oklab, #fff 78%, transparent);
+    color: var(--color-ink);
+    backdrop-filter: blur(6px);
+  }
+
+  .button--ghost:hover {
+    border-color: var(--color-steel);
+  }
+
+  [data-tone='dark'] .button--ghost {
+    border-color: color-mix(in oklab, var(--color-frost) 30%, transparent);
+    background-color: color-mix(in oklab, var(--color-night-soft) 70%, transparent);
+    color: var(--color-frost);
+  }
+
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    font-weight: 700;
+    color: var(--color-steel-deep);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--color-steel) 50%, transparent);
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color 150ms ease;
+  }
+
+  .text-link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  [data-tone='dark'] .text-link {
+    color: var(--color-frost);
+  }
+
+  /* ---------- Surfaces ---------- */
+
+  .card {
+    border: 1px solid var(--color-line);
+    border-radius: 1.25rem;
+    background-color: color-mix(in oklab, #fff 88%, transparent);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 2px 20px -12px color-mix(in oklab, var(--color-steel-deep) 45%, transparent);
+  }
+
+  .pending {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.6rem;
+    border: 1px dashed currentColor;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    opacity: 0.75;
+  }
+
+  /* ---------- Partner cards ---------- */
+
+  .partner-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 4.75rem;
+    padding: 0.6rem;
+    text-align: center;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .partner-card:hover {
+    border-color: var(--color-steel);
+    box-shadow: 0 10px 30px -14px color-mix(in oklab, var(--color-steel-deep) 60%, transparent);
+  }
+
+  .partner-card img {
+    width: 100%;
+    height: 2rem;
+    object-fit: contain;
+  }
+
+  @media (width >= 48rem) {
+    .partner-card {
+      min-height: 7.25rem;
+      padding: 1rem 1.25rem;
+    }
+
+    .partner-card img {
+      height: 2.75rem;
+    }
+  }
+
+  /* ---------- Side-dot chapter navigation ---------- */
+
+  .chapter-dots {
+    display: none;
+  }
+
+  @media (width >= 48rem) {
+    .chapter-dots {
+      display: block;
+      position: fixed;
+      inset-inline-end: 1.1rem;
+      top: 50%;
+      translate: 0 -50%;
+      z-index: 20;
+      color: color-mix(in oklab, var(--color-ink), var(--color-frost) calc(var(--stage-dark) * 100%));
+    }
+  }
+
+  .chapter-dots ul {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chapter-dot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 1.75rem;
+  }
+
+  .chapter-dot::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background-color: currentColor;
+    opacity: 0.3;
+    transition:
+      opacity 150ms ease,
+      height 250ms var(--ease-out-expo),
+      background 150ms ease;
+  }
+
+  .chapter-dot:hover::before {
+    opacity: 0.7;
+  }
+
+  /* The active dot stretches into a capsule. */
+  .chapter-dot[aria-current='true']::before {
+    height: 1.15rem;
+    opacity: 1;
+    background: linear-gradient(180deg, var(--color-ember), var(--color-crimson));
+  }
+
+  .chapter-dot__label {
+    position: absolute;
+    inset-inline-end: 100%;
+    margin-inline-end: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background-color: var(--color-ink);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    translate: 0.4rem 0;
+    pointer-events: none;
+    transition:
+      opacity 150ms ease,
+      translate 150ms ease;
+  }
+
+  .chapter-dot:hover .chapter-dot__label,
+  .chapter-dot:focus-visible .chapter-dot__label {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  /* ---------- Hero capsule artwork ---------- */
+
+  /* Sits exactly where the 3D capsule appears, so the drawn outline hands over to it. */
+  .capsule-art {
+    position: absolute;
+    left: 50%;
+    top: 23%;
+    height: 26.5svh;
+    aspect-ratio: 100 / 245;
+    translate: -50% -50%;
+    rotate: -13.75deg;
+    pointer-events: none;
+    transition: opacity 700ms ease;
+  }
+
+  @media (width >= 48rem) {
+    .capsule-art {
+      left: 70%;
+      top: 75%;
+      height: 42.4svh;
+    }
+  }
+
+  @media (width >= 75rem) {
+    .capsule-art {
+      left: 74%;
+      top: 52%;
+      height: 63.6svh;
+    }
+  }
+
+  .capsule-art [data-fill] {
+    opacity: 0;
+    transition: opacity 900ms ease 900ms;
+  }
+
+  /* ---------- Form ---------- */
+
+  .field-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .field {
+    width: 100%;
+    min-height: 2.875rem;
+    padding: 0.65rem 0.9rem;
+    border: 1.5px solid var(--color-line);
+    border-radius: 0.75rem;
+    background-color: #fff;
+    color: var(--color-ink);
+    transition: border-color 150ms ease;
+  }
+
+  .field:hover {
+    border-color: var(--color-steel);
+  }
+
+  .field[aria-invalid='true'] {
+    border-color: var(--color-crimson);
+  }
+
+  .field-error {
+    margin-top: 0.3rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-crimson);
+  }
+
+  .skip-link {
+    position: fixed;
+    inset-inline-start: 1rem;
+    top: 1rem;
+    z-index: 100;
+    padding: 0.6rem 1rem;
+    border-radius: 999px;
+    background-color: var(--color-ink);
+    color: #fff;
+    font-weight: 700;
+    translate: 0 -200%;
+  }
+
+  .skip-link:focus-visible {
+    translate: 0 0;
+  }
+}
+
+/* ---------- Taking hold of the capsule ---------- */
+
+/* The capsule is drawn behind the page, so the hand is shown on whatever is in front of it. */
+html.capsule-hover,
+html.capsule-hover * {
+  cursor: grab;
+}
+
+html.capsule-grabbing,
+html.capsule-grabbing * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
+/* ---------- Motion states ---------- */
+
+/* With motion on, content waits hidden for its reveal. The `js` class is set
+   before first paint, so nothing is hidden when scripts are unavailable. */
+html.js[data-motion='on'] [data-reveal] {
+  opacity: 0;
+}
+
+/* With the 3D stage running, the drawn capsule fades out and the real one takes over. */
+html[data-stage-ready] .capsule-art {
+  opacity: 0;
+}
+
+/* A pinned chapter whose content does not fit one screen (a phone held sideways, large
+   text zoom) scrolls normally instead. The class is set by the story controller. */
+.chapter--pin.chapter--overflowing {
+  height: auto;
+}
+
+/* Unpinned, a dark chapter is only half-way through the page's fade to dark at its ends, so it brings its own ground. */
+.chapter--overflowing[data-tone='dark'] {
+  background-color: var(--color-night);
+}
+
+.chapter--pin.chapter--overflowing > .chapter__panel {
+  position: static;
+  height: auto;
+  min-height: 100svh;
+  overflow: visible;
+}
+
+/* Motion off (reduced-motion setting, or no WebGL): a plain, fully readable page. */
+html[data-motion='off'] .chapter--pin {
+  height: auto;
+}
+
+html[data-motion='off'] .chapter--pin > .chapter__panel {
+  position: static;
+  height: auto;
+  min-height: 100svh;
+  overflow: visible;
+}
+
+html[data-motion='off'] [data-tone='dark'] {
+  background-color: var(--color-night);
+}
+
+html[data-motion='off'] .capsule-art [data-fill] {
+  opacity: 1;
+  transition: none;
+}
+
+html[data-motion='off'] .chapter-dots {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

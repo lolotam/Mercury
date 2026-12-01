@@ -1,0 +1,23 @@
+# Keep the build context small and keep local data and secrets out of the image.
+node_modules
+.next
+.git
+.claude
+.vscode
+.env
+.env.*
+!.env.example
+data
+media
+test-data
+test-results
+playwright-report
+coverage
+reference
+assets
+logos
+docs
+tests
+*.md
+Dockerfile
+docker-compose.yml
