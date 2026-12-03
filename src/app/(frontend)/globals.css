@@ -529,7 +529,7 @@
 
   /* Pinned: one row open at a time. Every open row is the same height, so the list is too. */
   html[data-motion='on'] .chapter--pin:not(.chapter--overflowing) .cap-accordion {
-    --cap-open: 7.5rem;
+    --cap-open: 9.5rem;
     --cap-head: 2.625rem;
 
     .cap-header__intro {

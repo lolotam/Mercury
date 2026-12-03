@@ -93,7 +93,7 @@ export function WhoWeAreChapter({ locale, content, numbers, stats, countryCount,
           <p className="eyebrow" data-reveal>
             {content.label}
           </p>
-          <h2 id="about-title" className="display-lg mt-5" aria-label={content.title}>
+          <h2 id="about-title" className="display-md mt-5" aria-label={content.title}>
             <RisingWords text={content.title} />
           </h2>
           <p className="lead mt-5" data-reveal>

@@ -43,7 +43,7 @@ export const defaultSiteSettings: SiteSettingsContent = {
   },
   stats: {
     partnersCount: 10,
-    brandsCount: 60,
+    brandsCount: 120,
   },
 }
 
@@ -59,7 +59,8 @@ export const defaultHomeContent: HomeContent = {
   },
   about: {
     label: 'Who we are',
-    title: 'The link between global manufacturers and the Gulf’s healthcare providers.',
+    title:
+      'Mercury International Company is an integrated pharmaceutical distribution, regulatory, commercialization, and medical promotion company based in Kuwait.',
     body: 'From our base in Kuwait, we work with international manufacturers as their partner across the Gulf: bringing in their products, and supplying them to the healthcare providers that rely on them.',
     cta: 'More about us',
   },
@@ -86,7 +87,8 @@ export const defaultHomeContent: HomeContent = {
     items: [
       {
         title: 'Regulatory Affairs',
-        body: 'Preparing registration files and following them through with the health authorities in each market.',
+        body:
+          'Our team works with the health authorities across Kuwait and the GCC on registration, renewals, pricing, pharmacovigilance and import permits.',
         icon: 'regulatory',
       },
       {
