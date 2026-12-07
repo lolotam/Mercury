@@ -113,7 +113,7 @@ export const defaultHomeContent: HomeContent = {
       },
       {
         title: 'Business Development & Licensing',
-        body: 'Finding new products and partners for the region, and agreeing the licences that bring them here.',
+        body: 'Strategic market access, brand positioning, go-to-market strategy and commercial excellence.',
         icon: 'licensing',
       },
     ],
